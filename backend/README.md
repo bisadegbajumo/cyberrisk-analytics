@@ -21,6 +21,7 @@ Explore the [interactive API documentation](http://127.0.0.1:8010/docs). The dev
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/api/businesses` | All saved profiles ordered by name and reference |
+| GET | `/api/businesses/search?q=tools&offset=0&limit=20` | Names and references only, with a has_more flag. Maximum page size is 50. |
 | POST | `/api/businesses` | 201 with the generated reference and synthetic flag |
 | GET | `/api/businesses/{reference}` | One profile or 404 |
 | PUT | `/api/businesses/{reference}` | Complete replacement of editable fields or 404 |

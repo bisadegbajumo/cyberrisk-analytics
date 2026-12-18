@@ -17,6 +17,9 @@ Open [the dashboard](http://127.0.0.1:5173/). [Vite](vite.config.ts) forwards re
 | --- | --- | --- |
 | Change startup or retry behaviour | [main.tsx](src/main.tsx) | Fetch once when App mounts. Show the loading, error or ready state. |
 | Change navigation or business selection | [Workspace.tsx](src/Workspace.tsx) | Page names, selected reference and unsaved changes warning |
+| Change search behaviour | [BusinessPicker.tsx](src/BusinessPicker.tsx) | Name or reference search, keyboard selection and pagination |
+| Change dropdowns | [ProfileOptions.tsx](src/ProfileOptions.tsx) | Industry, country, sensitive data types and cloud providers |
+| Inspect maturity groups | [MaturityRows.tsx](src/MaturityRows.tsx) | Hover or activate a stage to view its controls and current answers |
 | Change a field or validation message | [ProfileForm.tsx](src/ProfileForm.tsx) | Numeric inputs, repeated records and submit handler |
 | Change what reaches the API | [profiles.ts](src/profiles.ts) | Profile type, form conversion and requests |
 | Change a control’s options | [demo.ts](src/demo.ts) | Choices and points share the same index |

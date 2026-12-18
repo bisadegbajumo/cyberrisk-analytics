@@ -1,3 +1,4 @@
+import { ProfileSelect, CloudProviders } from "./ProfileOptions";
 import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { fromForm, saveBusiness, type Business } from "./profiles";
@@ -106,42 +107,16 @@ export function ProfileForm({
                 defaultValue={business?.name}
               />
             </label>
-            <label>
-              Industry
-              <input
-                name="industry"
-                required
-                pattern=".*\S.*"
-                list="industries"
-                maxLength={160}
-                defaultValue={business?.industry}
-              />
-            </label>
-            <datalist id="industries">
-              {[
-                "Manufacturing",
-                "Healthcare",
-                "Retail",
-                "Financial services",
-                "Technology",
-                "Education",
-                "Professional services",
-                "Construction",
-                "Transport",
-              ].map((i) => (
-                <option key={i}>{i}</option>
-              ))}
-            </datalist>
-            <label>
-              Country
-              <input
-                name="country"
-                required
-                pattern=".*\S.*"
-                maxLength={160}
-                defaultValue={business?.country}
-              />
-            </label>
+            <ProfileSelect
+              label="Industry"
+              name="industry"
+              value={business?.industry}
+            />
+            <ProfileSelect
+              label="Country"
+              name="country"
+              value={business?.country}
+            />
             <Numeric
               name="employees"
               title="Employees"
@@ -178,17 +153,7 @@ export function ProfileForm({
           )}
           {holdings.map((item, index) => (
             <div className="holding" key={item.id}>
-              <label>
-                Data type
-                <input
-                  name="kind"
-                  required
-                  maxLength={160}
-                  pattern=".*\S.*"
-                  placeholder="e.g. Payment records"
-                  defaultValue={item.kind}
-                />
-              </label>
+              <ProfileSelect label="Data type" name="kind" value={item.kind} />
               <Numeric
                 name="records"
                 title="Number of records"
@@ -210,18 +175,11 @@ export function ProfileForm({
         <article className="wide">
           <h2>Technology dependencies</h2>
           <div className="dim">
-            Separate entries with commas. Include only services the business
-            uses.
+            Include only services the business uses. Separate software names
+            with commas.
           </div>
           <div className="fields">
-            <label>
-              Cloud providers
-              <input
-                name="cloud_providers"
-                placeholder="AWS, Microsoft Azure"
-                defaultValue={business?.cloud_providers.join(", ")}
-              />
-            </label>
+            <CloudProviders initial={business?.cloud_providers} dirty={dirty} />
             <label>
               Critical software and services
               <input

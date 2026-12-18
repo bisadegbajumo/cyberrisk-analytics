@@ -46,6 +46,8 @@ export type Preview = ReturnType<typeof preview>;
 export function preview(answers: number[], incidents: number) {
   const rows = controls.map((control, i) => ({
     ...control,
+    maximum: Math.max(...control.points),
+    answer: control.choices[answers[i]],
     value: control.points[answers[i]],
   }));
   const gaps = rows
@@ -55,6 +57,7 @@ export function preview(answers: number[], incidents: number) {
     ...rows,
     {
       name: "Previous incidents",
+      maximum: incidentCap * pointsPerIncident,
       value: Math.min(incidents, incidentCap) * pointsPerIncident,
     },
   ].sort((a, b) => b.value - a.value);
@@ -67,16 +70,19 @@ export function preview(answers: number[], incidents: number) {
   if (score > 80) decision = "Decline";
   else if (score > 40 || missingMfa) decision = "Refer";
 
-  const complete = rows.length - gaps.length;
-  const absent = rows.filter(
-    (row) => row.value === Math.max(...row.points),
-  ).length;
+  const groups = {
+    Implemented: rows.filter((row) => row.value === 0),
+    Partial: gaps.filter((row) => row.value < row.maximum),
+    Absent: gaps.filter((row) => row.value === row.maximum),
+  };
+  const complete = groups.Implemented.length;
   const maturity = {
     Implemented: complete,
-    Partial: gaps.length - absent,
-    Absent: absent,
+    Partial: groups.Partial.length,
+    Absent: groups.Absent.length,
   };
   return {
+    groups,
     rows,
     gaps,
     factors,

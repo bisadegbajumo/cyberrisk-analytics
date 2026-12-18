@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { listBusinesses, type Business } from "./profiles";
+import { initialBusiness, type Business } from "./profiles";
 import { Workspace } from "./Workspace";
 import "./style.css";
 
 function App() {
-  const [businesses, setBusinesses] = useState<Business[]>();
+  const [business, setBusiness] = useState<Business | null>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    listBusinesses()
-      .then(setBusinesses)
+    initialBusiness()
+      .then(setBusiness)
       .catch(() => setFailed(true));
   }, []);
   if (failed)
@@ -21,8 +21,8 @@ function App() {
         </button>
       </article>
     );
-  return businesses ? (
-    <Workspace initial={businesses} />
+  return business !== undefined ? (
+    <Workspace initial={business} />
   ) : (
     <article role="status">Loading businesses…</article>
   );

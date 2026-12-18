@@ -60,3 +60,20 @@ def test_invalid_edit_does_not_overwrite(client, invalid):
 def test_missing_business(client):
     assert client.get(URL + "/absent").status_code == 404
     assert client.put(URL + "/absent", json=PROFILE).status_code == 404
+
+
+def test_search_paging_and_literal_matches(client):
+    for name in ("Alpha Ltd", "Alpha Ltd", "Delta 100%"):
+        client.post(URL, json=dict(PROFILE, name=name))
+    search = URL + "/search"
+    first = client.get(search, params={"q": "ALPHA", "limit": 1}).json()
+    second = client.get(search, params={"q": "alpha", "offset": 1}).json()
+    assert first["has_more"] and not second["has_more"]
+    assert len(second["items"]) == 1
+    item = first["items"][0]
+    assert set(item) == {"name", "reference"}
+    assert item != second["items"][0]
+    assert client.get(search, params={"q": item["reference"].lower()}).json()["items"] == [item]
+    assert len(client.get(search, params={"q": "%"}).json()["items"]) == 1
+    assert client.get(search, params={"q": "absent"}).json()["items"] == []
+    assert client.get(search, params={"limit": 51}).status_code == 422

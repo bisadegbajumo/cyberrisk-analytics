@@ -1,3 +1,4 @@
+import { MaturityRows } from "./MaturityRows";
 import { RiskGauge, BandGuide } from "./RiskGauge";
 import type { Preview } from "./demo";
 export function Dashboard({
@@ -8,6 +9,7 @@ export function Dashboard({
   review: () => void;
 }) {
   const { level, score, decision, complete, rows, factors, gaps } = result;
+  const scale = Math.max(...factors.map((factor) => factor.maximum));
   return (
     <>
       <div className="pair">
@@ -29,29 +31,40 @@ export function Dashboard({
             {Math.round((100 * complete) / rows.length)}%{" "}
             <span className="dim">fully implemented</span>
           </div>
-          {Object.entries(result.maturity).map(([label, count]) => (
-            <div className="line row" key={label}>
-              {label}
-              <b>{count}</b>
-            </div>
-          ))}
+          <MaturityRows groups={result.groups} />
         </article>
       </div>
       <BandGuide level={level} />
       <article className="wide">
         <div className="line">
           <h2>Risk breakdown</h2>
-          <span className="dim">Demo points before scaling</span>
+          <span className="dim">
+            Green shows risk points · Track length shows the maximum
+          </span>
         </div>
-        {factors.map((r) => (
-          <div key={r.name} className="bar">
-            <span>{r.name}</span>
-            <div className="rail">
-              <div style={{ width: (r.value / 15) * 100 + "%" }} />
+        {factors.map(({ name, value, maximum }) => {
+          const percent = Math.round((100 * value) / maximum);
+          return (
+            <div
+              key={name}
+              className="bar"
+              title={`${name} · ${value} of ${maximum} points (${percent}%)`}
+            >
+              <span>{name}</span>
+              <div
+                className="rail"
+                aria-hidden="true"
+                style={{ width: (100 * maximum) / scale + "%" }}
+              >
+                <div style={{ width: (100 * value) / maximum + "%" }} />
+              </div>
+              <b>
+                {value}
+                <span className="dim"> / {maximum}</span>
+              </b>
             </div>
-            <b>{r.value}</b>
-          </div>
-        ))}
+          );
+        })}
       </article>
       <div className="summary line">
         <div>

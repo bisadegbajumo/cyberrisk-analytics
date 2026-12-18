@@ -16,10 +16,36 @@ export type Profile = {
 export type Business = Profile & { reference: string; synthetic: true };
 
 const url = "/api/businesses";
-export async function listBusinesses(): Promise<Business[]> {
-  const response = await fetch(url);
-  if (!response.ok) throw Error("Cannot load businesses");
+export type SearchPage = {
+  items: Pick<Business, "reference" | "name">[];
+  has_more: boolean;
+};
+export async function searchBusinesses(
+  q: string,
+  offset = 0,
+  signal?: AbortSignal,
+): Promise<SearchPage> {
+  const params = new URLSearchParams({ q, offset: String(offset) });
+  const response = await fetch(url + "/search?" + params, { signal });
+  if (!response.ok) throw Error("Search unavailable");
   return response.json();
+}
+
+export async function getBusiness(reference: string): Promise<Business | null> {
+  const response = await fetch(url + "/" + encodeURIComponent(reference));
+  if (response.status === 404) return null;
+  if (!response.ok) throw Error("Cannot load business");
+  return response.json();
+}
+
+export async function initialBusiness(): Promise<Business | null> {
+  const reference = location.hash.slice(1);
+  if (reference.startsWith("CR-")) {
+    const selected = await getBusiness(reference);
+    if (selected) return selected;
+  }
+  const [first] = (await searchBusinesses("")).items;
+  return first ? getBusiness(first.reference) : null;
 }
 
 export async function saveBusiness(

@@ -215,7 +215,7 @@ body {
 }
 #cyberdesk .bar {
   display: grid;
-  grid-template-columns: minmax(110px, 26%) 1fr 24px;
+  grid-template-columns: minmax(110px, 26%) 1fr 52px;
   align-items: center;
   gap: 10px;
   margin-top: 13px;
@@ -227,9 +227,9 @@ body {
   background: var(--line);
 }
 #cyberdesk .rail div {
+  background: #568469;
   height: 100%;
   border-radius: 5px;
-  background: var(--teal);
 }
 #cyberdesk .link {
   padding: 0;
@@ -344,8 +344,8 @@ body {
   height: 9px;
   background: #eef1ec;
 }
-#cyberdesk .rail div {
-  background: #568469;
+#cyberdesk .bar b .dim {
+  font-weight: 400;
 }
 #cyberdesk .bar b {
   text-align: right;
@@ -522,4 +522,112 @@ body {
   #cyberdesk header select {
     width: 100%;
   }
+}
+#cyberdesk .picker {
+  position: relative;
+  width: min(100%, 420px);
+  font-size: 14px;
+  color: var(--ink);
+}
+#cyberdesk .pick-trigger {
+  width: 100%;
+  border: 1px solid var(--line);
+  justify-content: space-between;
+  text-align: left;
+}
+#cyberdesk .pick-trigger span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#cyberdesk .pick-menu,
+#cyberdesk .stage-info {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 8px 24px #152c2120;
+  padding: 10px;
+}
+#cyberdesk .pick-menu {
+  top: calc(100% + 5px);
+  z-index: 10;
+}
+#cyberdesk .pick-menu input {
+  width: 100%;
+  font: inherit;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+#cyberdesk .pick-results {
+  max-height: min(320px, 45vh);
+  overflow: auto;
+}
+#cyberdesk .pick-results button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+}
+#cyberdesk .pick-results small {
+  display: block;
+  color: var(--sub);
+  font-weight: 400;
+}
+#cyberdesk .pick-results button:is(:hover, :focus, [aria-current="true"]) {
+  background: var(--soft);
+  filter: none;
+}
+#cyberdesk .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+#cyberdesk .chips button {
+  background: var(--soft);
+  color: var(--teal);
+  font-size: 12px;
+  padding: 5px 9px;
+}
+#cyberdesk .holding select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 2px;
+}
+#cyberdesk .stage {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+#cyberdesk .stage button {
+  width: 100%;
+  justify-content: start;
+  padding: 10px 0;
+  font-weight: 400;
+}
+#cyberdesk .stage button b {
+  margin-left: auto;
+}
+#cyberdesk .stage button svg {
+  color: var(--sub);
+}
+#cyberdesk .stage-info {
+  bottom: 100%;
+  font-size: 12px;
+  pointer-events: none;
+}
+#cyberdesk .stage-info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+#cyberdesk .stage-info strong {
+  text-align: right;
+  color: var(--teal);
 }

@@ -1,3 +1,4 @@
+import { BusinessPicker } from "./BusinessPicker";
 import { useState, useEffect } from "react";
 
 import {
@@ -24,14 +25,9 @@ const pages = {
   "Report preview": FileText,
 };
 type Page = keyof typeof pages;
-export function Workspace({ initial }: { initial: Business[] }) {
-  const [businesses, setBusinesses] = useState(initial);
-  const [selectedReference, setSelectedReference] = useState(
-    () =>
-      initial.find((b) => b.reference === location.hash.slice(1))?.reference ??
-      initial[0]?.reference,
-  );
-  const profile = businesses.find((b) => b.reference === selectedReference);
+export function Workspace({ initial }: { initial: Business | null }) {
+  const [profile, setProfile] = useState(initial);
+  const selectedReference = profile?.reference ?? "";
   const [page, setPage] = useState<Page>(
     profile ? "Dashboard" : "Business profile",
   );
@@ -67,19 +63,13 @@ export function Workspace({ initial }: { initial: Business[] }) {
     setCreating(false);
     setPage(target);
   }
-  function selectBusiness(reference: string) {
-    setSelectedReference(reference);
+  function selectBusiness(record: Business) {
+    setProfile(record);
     setCreating(false);
-    history.replaceState(null, "", "#" + reference);
+    history.replaceState(null, "", "#" + record.reference);
   }
   function onSave(record: Business) {
-    setBusinesses(
-      [
-        ...businesses.filter((b) => b.reference !== record.reference),
-        record,
-      ].sort((a, b) => a.name.localeCompare(b.name)),
-    );
-    selectBusiness(record.reference);
+    selectBusiness(record);
     setDirty(false);
     setSaved(true);
     setPage("Dashboard");
@@ -89,7 +79,7 @@ export function Workspace({ initial }: { initial: Business[] }) {
   const editor = (
     <ProfileForm
       key={creating ? "new" : selectedReference}
-      business={creating ? undefined : profile}
+      business={creating ? undefined : (profile ?? undefined)}
       busy={busy}
       setBusy={setBusy}
       dirty={() => setDirty(true)}
@@ -149,25 +139,14 @@ export function Workspace({ initial }: { initial: Business[] }) {
       </aside>
       <main>
         <header className="line">
-          <select
-            aria-label="Select business"
+          <BusinessPicker
+            current={creating ? null : profile}
             disabled={busy}
-            value={creating ? "" : selectedReference}
-            onChange={(e) => {
-              if (canLeave()) selectBusiness(e.target.value);
+            select={(record) => {
+              if (!creating && selectedReference === record.reference) return;
+              if (canLeave()) selectBusiness(record);
             }}
-          >
-            {creating && (
-              <option disabled value="">
-                New business
-              </option>
-            )}
-            {businesses.map((b) => (
-              <option value={b.reference} key={b.reference}>
-                {b.name} · {b.reference}
-              </option>
-            ))}
-          </select>
+          />
           <div className="line">
             <span className="tag">Synthetic data</span>
             <button

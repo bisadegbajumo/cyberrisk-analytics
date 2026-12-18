@@ -52,9 +52,9 @@ Open http://127.0.0.1:5173/ and http://127.0.0.1:8010/docs. On subsequent starts
 
 ## Working with profiles
 
-Use **+ New business** to create a synthetic company. Enter company details, add data types and record counts, and list cloud providers and critical services separated by commas. Record totals for incidents and claims over the last three years, with optional notes for individual events. Tick **Active cover** to enter the limit and excess in whole pounds. Save the profile to return to its dashboard.
+Use **+ New business** to create a synthetic company. Enter company details, add data types and record counts, and select cloud providers and list critical services separated by commas. Record totals for incidents and claims over the last three years, with optional notes for individual events. Tick **Active cover** to enter the limit and excess in whole pounds. Save the profile to return to its dashboard.
 
-Use the header selector to switch businesses. Open **Business profile** to edit the selection and choose **Save changes**. Refresh retains the business reference in the URL. Profiles are stored locally in backend/analytics.sqlite3. Concurrent edits use the last saved version. There is no version history for profiles yet.
+Open the header selector and type a company name or reference. Use the arrow keys and Enter to switch businesses. The selector fetches 20 matches per page. Hover over or activate a maturity row to see its controls and selected answers. Open **Business profile** to edit the selection and choose **Save changes**. Refresh retains the business reference in the URL. Profiles are stored locally in backend/analytics.sqlite3. Concurrent edits use the last saved version. There is no version history for profiles yet.
 
 Each company has its own temporary answers. Only incident count and those answers affect the demo score. Revenue and cover describe exposure. The five controls contribute up to 45 points. Each incident adds five points, capped at ten. The preview divides the total by 55 and scales it to 100. The history page is an empty state and the report is an on-screen preview only.
 

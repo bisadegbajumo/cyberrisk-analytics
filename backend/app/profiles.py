@@ -2,13 +2,13 @@
 
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import database
 from .database import Business
-from .schemas import Profile, Saved
+from .schemas import BusinessOption, Profile, Saved, SearchPage
 
 router = APIRouter(prefix="/api/businesses", tags=["Businesses"])
 
@@ -29,6 +29,28 @@ def list_profiles() -> list[Saved]:
     with Session(database.engine) as session:
         query = select(Business).order_by(Business.name, Business.reference)
         return [to_response(row) for row in session.scalars(query)]
+
+
+@router.get("/search")
+def search_profiles(
+    q: str = Query("", max_length=160),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=50),
+) -> SearchPage:
+    """Fetch only picker labels. One extra row tells us whether to offer more."""
+    query = select(Business.name, Business.reference)
+    for term in q.split():
+        query = query.where(
+            Business.name.icontains(term, autoescape=True)
+            | Business.reference.icontains(term, autoescape=True)
+        )
+    query = query.order_by(Business.name, Business.reference).offset(offset).limit(limit + 1)
+    with Session(database.engine) as session:
+        rows = session.execute(query).all()
+        return SearchPage(
+            items=[BusinessOption(name=name, reference=ref) for name, ref in rows[:limit]],
+            has_more=len(rows) > limit,
+        )
 
 
 @router.get("/{reference}")

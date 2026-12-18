@@ -52,3 +52,20 @@ test("missing MFA triggers referral even with a low score", () => {
     decision: "Refer",
   });
 });
+
+test("maturity groups follow the answers, including empty stages", () => {
+  const { groups } = preview(defaults, 1);
+  expect(groups.Partial.map((row) => row.answer)).toEqual([
+    "Limited rollout",
+    "Ad hoc",
+    "Ad hoc",
+  ]);
+  expect(groups.Absent.map((row) => row.name)).toEqual(["Immutable backups"]);
+  expect(groups.Implemented.map((row) => row.name)).toEqual([
+    "Endpoint protection",
+  ]);
+  const improved = preview([0, 0, 0, 0, 0], 1).groups;
+  expect(improved.Partial).toEqual([]);
+  expect(improved.Absent).toEqual([]);
+  expect(improved.Implemented).toHaveLength(5);
+});

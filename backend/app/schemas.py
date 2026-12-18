@@ -45,3 +45,13 @@ class Profile(Input):
 class Saved(Profile):
     reference: str
     synthetic: Literal[True] = True
+
+
+class BusinessOption(BaseModel):
+    name: str
+    reference: str
+
+
+class SearchPage(BaseModel):
+    items: list[BusinessOption]
+    has_more: bool
