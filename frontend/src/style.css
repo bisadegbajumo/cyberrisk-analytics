@@ -1,0 +1,525 @@
+body {
+  margin: 0;
+}
+#cyberdesk {
+  --ink: #202922;
+  --sub: #526158;
+  --paper: white;
+  --bg: white;
+  --line: #dce3db;
+  --teal: #285d48;
+  --soft: #e4efe5;
+  font: 14px/1.5 system-ui;
+  color: var(--ink);
+  background: var(--bg);
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+#cyberdesk * {
+  box-sizing: border-box;
+}
+#cyberdesk .shell {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr);
+  min-height: 100vh;
+}
+#cyberdesk aside {
+  background: #f3f6f0;
+  color: var(--ink);
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#cyberdesk .brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+  font-weight: 700;
+  margin: 0 6px 28px;
+}
+#cyberdesk .cap {
+  font-size: 10px;
+  letter-spacing: 1.45px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+#cyberdesk aside .cap {
+  color: #596759;
+  margin: 0 10px 6px;
+}
+#cyberdesk button,
+#cyberdesk select {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+#cyberdesk button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: none;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-weight: 550;
+}
+#cyberdesk aside button {
+  justify-content: start;
+  color: #36473e;
+  min-height: 43px;
+}
+#cyberdesk aside button:hover {
+  background: #e8ede6;
+}
+#cyberdesk aside button[aria-current="page"] {
+  background: #29583f;
+  color: white;
+  box-shadow: inset 3px 0 #8ab48a;
+}
+#cyberdesk aside button[aria-current="page"] svg {
+  color: #d5ebce;
+}
+#cyberdesk .user {
+  margin-top: auto;
+  border-top: 1px solid #dae1d6;
+  padding: 17px 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+#cyberdesk .user span {
+  background: #dae6d7;
+  border-radius: 50%;
+  padding: 8px;
+}
+#cyberdesk main {
+  min-width: 0;
+  padding: 0 clamp(18px, 4vw, 65px) 30px;
+  width: 100%;
+  max-width: 1240px;
+  margin: auto;
+  margin-top: 0;
+}
+#cyberdesk .line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#cyberdesk header {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 12px;
+}
+#cyberdesk h1,
+#cyberdesk h2 {
+  margin: 0;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--ink);
+}
+#cyberdesk h1 {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  margin-bottom: 4px;
+}
+#cyberdesk h2 {
+  font-size: 15px;
+  letter-spacing: -0.25px;
+}
+#cyberdesk .heading {
+  margin: 23px 0 19px;
+}
+#cyberdesk .dim {
+  color: var(--sub);
+  font-size: 12px;
+}
+#cyberdesk .primary {
+  background: #29583f;
+  color: white;
+}
+#cyberdesk button:hover {
+  filter: brightness(1.12);
+}
+#cyberdesk .pair {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 15px;
+}
+#cyberdesk article {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 13px);
+  padding: 19px;
+  min-width: 0;
+}
+#cyberdesk .wide {
+  margin-top: 15px;
+}
+#cyberdesk .tag {
+  color: var(--teal);
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+#cyberdesk .amber {
+  color: #764608;
+  background: #fae5b9;
+}
+#cyberdesk .big {
+  font-size: 32px;
+  letter-spacing: -1.1px;
+  font-weight: 650;
+  margin: 9px 0 12px;
+}
+#cyberdesk .row {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+#cyberdesk .row:last-child {
+  padding-bottom: 0;
+}
+#cyberdesk .gauge {
+  position: relative;
+  width: 222px;
+  max-width: 100%;
+  margin: 17px auto 4px;
+  text-align: center;
+}
+#cyberdesk .gauge svg {
+  display: block;
+  width: 100%;
+}
+#cyberdesk .num {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  font-size: 39px;
+  font-weight: 650;
+  letter-spacing: -2px;
+  line-height: 1.1;
+}
+#cyberdesk .num small {
+  font-size: 14px;
+  color: var(--sub);
+  letter-spacing: 0;
+}
+#cyberdesk .bar {
+  display: grid;
+  grid-template-columns: minmax(110px, 26%) 1fr 24px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  font-size: 12px;
+}
+#cyberdesk .rail {
+  height: 8px;
+  border-radius: 5px;
+  background: var(--line);
+}
+#cyberdesk .rail div {
+  height: 100%;
+  border-radius: 5px;
+  background: var(--teal);
+}
+#cyberdesk .link {
+  padding: 0;
+  color: var(--teal);
+  font-size: 12px;
+}
+#cyberdesk select {
+  background: var(--paper);
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  max-width: 100%;
+}
+#cyberdesk .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0 8px;
+}
+#cyberdesk .fields select {
+  width: 100%;
+  margin-top: 6px;
+}
+#cyberdesk .fields label {
+  min-width: 0;
+}
+#cyberdesk .summary {
+  background: var(--soft);
+  color: var(--teal);
+  padding: 15px;
+  border-radius: 9px;
+  margin-top: 18px;
+}
+#cyberdesk .paper {
+  border-top: 5px solid var(--teal);
+  padding: 26px;
+}
+#cyberdesk p {
+  margin: 9px 0 16px;
+}
+@container (max-width:915px) {
+  #cyberdesk .shell {
+    grid-template-columns: 1fr;
+  }
+  #cyberdesk aside {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 3px;
+  }
+  #cyberdesk .brand {
+    width: 100%;
+    margin: 3px 8px 7px;
+  }
+  #cyberdesk aside .cap,
+  #cyberdesk .user {
+    display: none;
+  }
+  #cyberdesk aside button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  #cyberdesk main {
+    padding: 0 15px 16px;
+  }
+}
+@container (max-width:640px) {
+  #cyberdesk .pair,
+  #cyberdesk .fields {
+    grid-template-columns: 1fr;
+  }
+  #cyberdesk aside button {
+    width: 48%;
+  }
+  #cyberdesk article {
+    padding: 15px;
+  }
+  #cyberdesk select {
+    font-size: 16px;
+  }
+  #cyberdesk .heading {
+    margin: 14px 0;
+  }
+}
+#cyberdesk .pair article:first-child {
+  background: #faf6ec;
+  border-color: #ece3d1;
+}
+#cyberdesk .pair article:last-child {
+  background: #eff5eb;
+  border-color: #dbe6d4;
+}
+#cyberdesk .brand small {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  font-weight: 500;
+}
+#cyberdesk .decision {
+  text-align: center;
+  margin-top: 14px;
+  font-weight: 600;
+}
+#cyberdesk .wide {
+  padding: 22px;
+}
+#cyberdesk .bar {
+  font-size: 13px;
+  margin-top: 16px;
+}
+#cyberdesk .rail {
+  height: 9px;
+  background: #eef1ec;
+}
+#cyberdesk .rail div {
+  background: #568469;
+}
+#cyberdesk .bar b {
+  text-align: right;
+}
+#cyberdesk .paper h2 {
+  margin: 18px 0 6px;
+}
+#cyberdesk .paper h1 {
+  margin: 14px 0;
+}
+#cyberdesk footer {
+  margin: 16px 0;
+}
+@container (max-width:915px) {
+  #cyberdesk .brand small {
+    display: inline;
+    margin-left: 5px;
+  }
+  #cyberdesk .shell {
+    grid-template-rows: auto 1fr;
+  }
+}
+@container (max-width:640px) {
+  #cyberdesk aside button {
+    width: auto;
+    flex: 1 0 45%;
+    padding: 6px;
+  }
+  #cyberdesk .wide {
+    padding: 14px;
+  }
+}
+@container (641px <= width <= 915px) {
+  #cyberdesk aside button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 2px;
+    white-space: nowrap;
+  }
+}
+#cyberdesk .num,
+#cyberdesk .band-tip {
+  pointer-events: none;
+}
+#cyberdesk .band-tip {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--ink);
+  color: white;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+#cyberdesk .gauge path {
+  cursor: help;
+}
+#cyberdesk .guide {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 18px;
+}
+#cyberdesk .guide summary {
+  cursor: pointer;
+  padding: 13px 0;
+  color: var(--teal);
+  font-weight: 600;
+}
+#cyberdesk .guide .dim {
+  padding: 4px 0 14px;
+}
+#cyberdesk .guide .tag {
+  margin-left: 8px;
+  display: inline-block;
+}
+#cyberdesk .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+#cyberdesk .fields input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 9px;
+  border-radius: 7px;
+  margin: 6px 0 2px;
+}
+#cyberdesk .invalid,
+#cyberdesk input:invalid ~ .dim {
+  display: none;
+}
+#cyberdesk input:invalid + .invalid {
+  display: block;
+  color: #932e1c;
+  font-size: 12px;
+}
+#cyberdesk header select {
+  font-weight: 600;
+  max-width: min(100%, 420px);
+  font-size: 14px;
+}
+#cyberdesk .profile fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+#cyberdesk .profile .holding {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
+#cyberdesk .holding input,
+#cyberdesk textarea {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  padding: 9px;
+  background: white;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+#cyberdesk textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+#cyberdesk .profile input[type="checkbox"] {
+  accent-color: var(--teal);
+}
+#cyberdesk .profile input:not([type="number"]) {
+  font: inherit;
+}
+#cyberdesk .profile input:invalid:not(:focus):not(:user-invalid) + .invalid {
+  display: none;
+}
+#cyberdesk .profile .save {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+}
+#cyberdesk .profile [role="alert"] {
+  color: #932e1c;
+}
+#cyberdesk button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#cyberdesk main {
+  overflow-wrap: anywhere;
+}
+@container (max-width:540px) {
+  #cyberdesk .profile .holding {
+    grid-template-columns: 1fr auto;
+  }
+  #cyberdesk .holding label:first-child {
+    grid-column: 1/-1;
+  }
+  #cyberdesk header select {
+    width: 100%;
+  }
+}

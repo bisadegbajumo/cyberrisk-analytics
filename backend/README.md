@@ -1,0 +1,48 @@
+# Backend · FastAPI and SQLite
+
+[Project home](../README.md) · [Frontend](../frontend/README.md)
+
+Run from this directory after the [initial installation](../README.md#start-locally).
+
+```sh
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --reload --port 8010
+```
+
+Explore the [interactive API documentation](http://127.0.0.1:8010/docs). The development server listens on loopback. Keep it local and use fictional data.
+
+## Request lifecycle
+
+1. [main.py](app/main.py) creates the application, registers routes and handles database errors.
+2. [schemas.py](app/schemas.py) describes accepted inputs and returned JSON. Pydantic rejects extra fields, blank labels and invalid counts. The limits keep integers safe when read by JavaScript.
+3. [profiles.py](app/profiles.py) fetches or updates rows. A transaction commits a successful change or rolls it back on failure.
+4. [database.py](app/database.py) maps Python objects to tables in `analytics.sqlite3`. Data holdings, providers, dependencies and coverage are JSON columns. Incidents and claims are three-year totals with optional notes.
+
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | `/api/businesses` | All saved profiles ordered by name and reference |
+| POST | `/api/businesses` | 201 with the generated reference and synthetic flag |
+| GET | `/api/businesses/{reference}` | One profile or 404 |
+| PUT | `/api/businesses/{reference}` | Complete replacement of editable fields or 404 |
+| GET | `/api/demo` | Original read-only Stage 1A fixture |
+
+Try a read without changing any data.
+
+```sh
+curl -s http://127.0.0.1:8010/api/businesses/CR-2026-0142 | .venv/bin/python -m json.tool
+```
+
+For POST or PUT, send the editable fields only. Remove `reference` and `synthetic` from copied responses. Omitting optional fields in a PUT resets them to defaults. Validation failures return 422. Database failures return 503.
+
+## Schema changes and checks
+
+The [first migration](migrations/versions/001_demo.py) creates the legacy fixture. The [second](migrations/versions/002_profiles.py) creates editable profiles. A fresh installation gets Northbridge and Willow & Finch. The local SQLite file is ignored by Git.
+
+For a new persistent field, update the mapped model and validation types. Generate a new revision with `.venv/bin/alembic revision --autogenerate -m "describe the change"`. Read the generated upgrade and downgrade functions, including how existing rows receive values. Back up local data before applying changes. Leave released migrations intact.
+
+```sh
+.venv/bin/python -m pytest -q
+.venv/bin/alembic check
+```
+
+[Profile tests](tests/test_profiles.py) use a temporary database and cover persistence, company isolation and rejected updates. [Demo tests](tests/test_demo.py) cover the old fixture. Alembic checks the configured local schema against the models.

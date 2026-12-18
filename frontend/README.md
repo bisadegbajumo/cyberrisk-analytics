@@ -1,0 +1,35 @@
+# Frontend · React and TypeScript
+
+[Project home](../README.md) · [API](../backend/README.md)
+
+Run these commands from this folder with Node 24. Start the API in a separate terminal.
+
+```sh
+npm ci --cache .npm-cache
+npm run dev
+```
+
+Open [the dashboard](http://127.0.0.1:5173/). [Vite](vite.config.ts) forwards requests beginning with `/api` to port 8010. The browser uses relative paths, so the API address lives in one development configuration file.
+
+## Where to make a change
+
+| Task | Start here | What to look for |
+| --- | --- | --- |
+| Change startup or retry behaviour | [main.tsx](src/main.tsx) | Fetch once when App mounts. Show the loading, error or ready state. |
+| Change navigation or business selection | [Workspace.tsx](src/Workspace.tsx) | Page names, selected reference and unsaved changes warning |
+| Change a field or validation message | [ProfileForm.tsx](src/ProfileForm.tsx) | Numeric inputs, repeated records and submit handler |
+| Change what reaches the API | [profiles.ts](src/profiles.ts) | Profile type, form conversion and requests |
+| Change a control’s options | [demo.ts](src/demo.ts) | Choices and points share the same index |
+| Change the questionnaire layout | [SecurityControls.tsx](src/SecurityControls.tsx) | One select per control |
+| Change a risk label or suggested action | [bands.ts](src/bands.ts) | Shared band descriptions and boundaries |
+| Change the chart or hover labels | [Dashboard.tsx](src/Dashboard.tsx) and [RiskGauge.tsx](src/RiskGauge.tsx) | Factor bars, SVG arcs and hover state |
+| Change shared results or report wording | [AssessmentSummary.tsx](src/AssessmentSummary.tsx) and [ReportPreview.tsx](src/ReportPreview.tsx) | Both use the same preview result |
+| Change layout or colours | [style.css](src/style.css) | Search for the class name or the variables under #cyberdesk |
+
+## What survives a refresh?
+
+The URL fragment identifies the selected profile. The API returns the saved data. React keeps edits to security answers in `answersByBusiness`, keyed by the company reference. Switching companies preserves those answers in the current page session. Reloading clears them. The preview is calculated from the current inputs on every render.
+
+## Check your work
+
+Run `npm test` for [scoring examples](src/demo.test.ts), [form conversion](src/profiles.test.ts) and [view consistency](src/views.test.tsx). Run `npm run build` for TypeScript checking and a production build. These tests do not click through a browser. Check both the dashboard and report after a visual change.
