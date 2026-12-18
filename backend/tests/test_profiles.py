@@ -37,7 +37,7 @@ def test_roundtrip_and_isolation(client):
     path = URL + "/" + first["reference"]
     database.engine.dispose()
     assert client.get(path).json() == first
-    updated = dict(PROFILE, coverage=None, claims=0, claim_notes="", name="New name")
+    updated = dict(PROFILE, exposure=None, coverage=None, claims=0, claim_notes="", name="New name")
     assert client.put(path, json=updated).status_code == 200
     assert client.get(path).json() == dict(updated, reference=first["reference"], synthetic=True)
     assert client.get(URL + "/" + second["reference"]).json() == second
@@ -77,3 +77,40 @@ def test_search_paging_and_literal_matches(client):
     assert len(client.get(search, params={"q": "%"}).json()["items"]) == 1
     assert client.get(search, params={"q": "absent"}).json()["items"] == []
     assert client.get(search, params={"limit": 51}).status_code == 422
+
+
+def test_structured_services_and_financial_exposure(client):
+    services = [
+        dict(role="Cloud", name="AWS", primary=True, region="London",
+             criticality="Critical", alternative="No", failover="Untested"),
+        dict(role="Cloud", name="AWS", region="Dublin"),
+        dict(role="Identity", name="Example ID"),
+        dict(role="Managed service", name="Example MSP"),
+        dict(role="SaaS", name="Billing"),
+    ]
+    exposure = dict(services=services, rto_hours=8, rpo_hours=0.25, downtime_hours=4,
+                    dependent_revenue_pct=60, daily_extra_cost=0, requested_limit=1000000)
+    old = client.post(URL, json=PROFILE).json()
+    assert old["exposure"] is None
+    path = URL + "/" + old["reference"]
+    assert client.put(path, json=PROFILE | {"exposure": exposure}).status_code == 200
+    database.engine.dispose()
+    saved = client.get(path).json()
+    assert saved["cloud_providers"] == ["AWS"]
+    assert saved["dependencies"] == ["Example ID", "Example MSP", "Billing"]
+    assert saved["exposure"]["services"][0] == services[0]
+    assert saved["exposure"]["services"][1]["criticality"] == "Unknown"
+    assert saved["exposure"]["daily_extra_cost"] == 0
+    assert saved["exposure"]["rpo_hours"] == 0.25
+    assert saved["coverage"] == PROFILE["coverage"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"dependent_revenue_pct": 101}, {"daily_extra_cost": -1}, {"rto_hours": -1},
+    {"requested_limit": 0}, {"rpo_hours": "2"},
+    {"services": [dict(role="Identity", name="Example", primary=True)]},
+    {"services": [dict(role="Cloud", name=k, primary=True) for k in ("AWS", "Azure")]},
+    {"services": [dict(role="Cloud", name=k) for k in ("AWS", "aws")]},
+])
+def test_invalid_exposure(client, bad):
+    assert client.post(URL, json=PROFILE | {"exposure": bad}).status_code == 422

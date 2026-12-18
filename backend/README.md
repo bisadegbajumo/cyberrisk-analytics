@@ -35,6 +35,12 @@ curl -s http://127.0.0.1:8010/api/businesses/CR-2026-0142 | .venv/bin/python -m 
 
 For POST or PUT, send the editable fields only. Remove `reference` and `synthetic` from copied responses. Omitting optional fields in a PUT resets them to defaults. Validation failures return 422. Database failures return 503.
 
+## Exposure data
+
+[Migration 003](migrations/versions/003_exposure.py) adds a nullable JSON column. Existing records retain their original provider and software names. On the first edit the UI presents these as Cloud and Other software respectively. Reclassify them as needed.
+
+Send a full profile on PUT, including the optional exposure object if collected. When supplied, exposure.services determines the legacy cloud_providers and dependencies lists. Each role, name and region combination must be unique. At most one Cloud service may be primary. A repeated provider in two regions is valid. Null means unknown. See [field definitions](../docs/underwriting-methodology.md).
+
 ## Schema changes and checks
 
 The [first migration](migrations/versions/001_demo.py) creates the legacy fixture. The [second](migrations/versions/002_profiles.py) creates editable profiles. A fresh installation gets Northbridge and Willow & Finch. The local SQLite file is ignored by Git.

@@ -18,8 +18,10 @@ Open [the dashboard](http://127.0.0.1:5173/). [Vite](vite.config.ts) forwards re
 | Change startup or retry behaviour | [main.tsx](src/main.tsx) | Fetch once when App mounts. Show the loading, error or ready state. |
 | Change navigation or business selection | [Workspace.tsx](src/Workspace.tsx) | Page names, selected reference and unsaved changes warning |
 | Change search behaviour | [BusinessPicker.tsx](src/BusinessPicker.tsx) | Name or reference search, keyboard selection and pagination |
-| Change dropdowns | [ProfileOptions.tsx](src/ProfileOptions.tsx) | Industry, country, sensitive data types and cloud providers |
+| Change dropdowns | [ProfileOptions.tsx](src/ProfileOptions.tsx) | Industry, country, sensitive data types and cloud suggestions |
 | Inspect maturity groups | [MaturityRows.tsx](src/MaturityRows.tsx) | Hover or activate a stage to view its controls and current answers |
+| Edit exposure fields | [ExposureFields.tsx](src/ExposureFields.tsx) and [Numeric.tsx](src/Numeric.tsx) | Service rows, resilience and optional numeric inputs |
+| Explain review prompts | [exposure.ts](src/exposure.ts) and [ExposureSummary.tsx](src/ExposureSummary.tsx) | Convert form values, identify gaps and render report details |
 | Change a field or validation message | [ProfileForm.tsx](src/ProfileForm.tsx) | Numeric inputs, repeated records and submit handler |
 | Change what reaches the API | [profiles.ts](src/profiles.ts) | Profile type, form conversion and requests |
 | Change a control’s options | [demo.ts](src/demo.ts) | Choices and points share the same index |
@@ -36,3 +38,5 @@ The URL fragment identifies the selected profile. The API returns the saved data
 ## Check your work
 
 Run `npm test` for [scoring examples](src/demo.test.ts), [form conversion](src/profiles.test.ts) and [view consistency](src/views.test.tsx). Run `npm run build` for TypeScript checking and a production build. These tests do not click through a browser. Check both the dashboard and report after a visual change.
+
+The [exposure integration test](tests/exposure.integration.test.jsx) requires the backend virtual environment from the root setup instructions. It sends a form payload through FastAPI's test client into temporary SQLite storage and renders the returned profile in the report. No running server is required.

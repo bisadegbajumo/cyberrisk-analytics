@@ -1,46 +1,10 @@
-import { ProfileSelect, CloudProviders } from "./ProfileOptions";
+import { Numeric } from "./Numeric";
+import { ExposureFields } from "./ExposureFields";
+import { servicesFor } from "./exposure";
+import { ProfileSelect } from "./ProfileOptions";
 import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { fromForm, saveBusiness, type Business } from "./profiles";
-
-function Numeric({
-  name,
-  title,
-  value,
-  min = 0,
-  currency = false,
-}: {
-  name: string;
-  title: string;
-  value?: number;
-  min?: number;
-  currency?: boolean;
-}) {
-  const [amount, update] = useState(value);
-  return (
-    <label>
-      {title}
-      {currency ? " (£)" : ""}
-      <input
-        aria-label={title}
-        type="number"
-        name={name}
-        required
-        min={min}
-        max={Number.MAX_SAFE_INTEGER}
-        step="1"
-        defaultValue={value}
-        onChange={(e) =>
-          update(e.target.validity.valid ? e.target.valueAsNumber : undefined)
-        }
-      />
-      <span className="invalid">Enter a valid number</span>
-      {currency && amount !== undefined && (
-        <span className="dim">£{amount.toLocaleString("en-GB")}</span>
-      )}
-    </label>
-  );
-}
 
 type Props = {
   business?: Business;
@@ -58,6 +22,7 @@ export function ProfileForm({
   busy,
   setBusy,
 }: Props) {
+  const [services, setServices] = useState(() => servicesFor(business));
   const [error, showError] = useState("");
   const [insured, toggle] = useState(!!business?.coverage);
   const [holdings, update] = useState(
@@ -73,7 +38,7 @@ export function ProfileForm({
       return;
     }
     if (!form.reportValidity()) return;
-    const draft = fromForm(new FormData(form));
+    const draft = fromForm(new FormData(form), services);
     setBusy(true);
     showError("");
     try {
@@ -172,24 +137,14 @@ export function ProfileForm({
             </div>
           ))}
         </article>
-        <article className="wide">
-          <h2>Technology dependencies</h2>
-          <div className="dim">
-            Include only services the business uses. Separate software names
-            with commas.
-          </div>
-          <div className="fields">
-            <CloudProviders initial={business?.cloud_providers} dirty={dirty} />
-            <label>
-              Critical software and services
-              <input
-                name="dependencies"
-                placeholder="Microsoft 365, Shopify"
-                defaultValue={business?.dependencies.join(", ")}
-              />
-            </label>
-          </div>
-        </article>
+        <ExposureFields
+          services={services}
+          initial={business?.exposure}
+          change={(values) => {
+            dirty();
+            setServices(values);
+          }}
+        />
         <article className="wide">
           <h2>Incidents and insurance claims</h2>
           <div className="dim">

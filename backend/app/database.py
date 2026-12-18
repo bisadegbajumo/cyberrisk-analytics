@@ -41,3 +41,4 @@ class Business(Base):
     cloud_providers: Mapped[list[str]] = mapped_column(JSON)
     dependencies: Mapped[list[str]] = mapped_column(JSON)
     coverage: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    exposure: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))

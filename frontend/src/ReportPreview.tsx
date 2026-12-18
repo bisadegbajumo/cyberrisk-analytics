@@ -1,3 +1,4 @@
+import { ExposureSummary } from "./ExposureSummary";
 import { AssessmentSummary } from "./AssessmentSummary";
 import type { Preview } from "./demo";
 import type { Business } from "./profiles";
@@ -50,6 +51,7 @@ export function ReportPreview({ result, profile, description }: Props) {
           Existing cyber insurance<b>No active cover</b>
         </div>
       )}
+      <ExposureSummary profile={profile} />
     </article>
   );
 }

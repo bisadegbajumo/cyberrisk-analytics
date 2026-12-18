@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { countries } from "./countries";
 
 const industries = [
@@ -67,7 +66,7 @@ export function ProfileSelect({
   );
 }
 
-const providers = [
+export const providers = [
   "AWS",
   "Microsoft Azure",
   "Google Cloud",
@@ -75,71 +74,3 @@ const providers = [
   "IBM Cloud",
   "Cloudflare",
 ];
-export function CloudProviders({
-  initial = [],
-  dirty,
-}: {
-  initial?: string[];
-  dirty: () => void;
-}) {
-  const [selected, setSelected] = useState(initial);
-  const [custom, setCustom] = useState("");
-  function add(value: string) {
-    const provider = value.trim();
-    if (!provider || provider.includes(",")) return;
-    if (!selected.some((item) => item.toLowerCase() === provider.toLowerCase()))
-      setSelected([...selected, provider]);
-  }
-  return (
-    <div className="providers">
-      <label>
-        Cloud providers
-        <select value="" onChange={(e) => add(e.target.value)}>
-          <option value="" disabled>
-            Add provider
-          </option>
-          {providers
-            .filter((p) => !selected.includes(p))
-            .map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-        </select>
-      </label>
-      <div className="chips">
-        {selected.map((item) => (
-          <button
-            type="button"
-            key={item}
-            aria-label={"Remove " + item}
-            onClick={() => {
-              dirty();
-              setSelected(selected.filter((p) => p !== item));
-            }}
-          >
-            {item} ×
-          </button>
-        ))}
-      </div>
-      <input
-        type="hidden"
-        name="cloud_providers"
-        value={[...selected, custom].join(", ")}
-      />
-      <input
-        aria-label="Other cloud providers"
-        placeholder="Other providers, comma-separated"
-        value={custom}
-        onChange={(e) => setCustom(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            if (!custom.includes(",")) {
-              add(custom);
-              setCustom("");
-            }
-          }
-        }}
-      />
-    </div>
-  );
-}

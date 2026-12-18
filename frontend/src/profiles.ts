@@ -1,3 +1,4 @@
+import { readExposure, type Exposure, type Service } from "./exposure";
 export type Profile = {
   name: string;
   country: string;
@@ -11,6 +12,7 @@ export type Profile = {
   sensitive_data: { kind: string; records: number }[];
   cloud_providers: string[];
   dependencies: string[];
+  exposure?: Exposure | null;
   coverage: { limit: number; excess: number } | null;
 };
 export type Business = Profile & { reference: string; synthetic: true };
@@ -69,7 +71,7 @@ export async function saveBusiness(
   return response.json();
 }
 
-export function fromForm(data: FormData): Profile {
+export function fromForm(data: FormData, services?: Service[]): Profile {
   const text = (key: string) => String(data.get(key) ?? "").trim();
   const number = (key: string) => Number(text(key));
   const list = (key: string) =>
@@ -82,7 +84,9 @@ export function fromForm(data: FormData): Profile {
       ),
     );
   const counts = data.getAll("records");
+  const exposure = services ? readExposure(data, services) : null;
   return {
+    exposure,
     name: text("name"),
     industry: text("industry"),
     country: text("country"),
@@ -92,8 +96,24 @@ export function fromForm(data: FormData): Profile {
     incident_notes: text("incident_notes"),
     claims: number("claims"),
     claim_notes: text("claim_notes"),
-    cloud_providers: list("cloud_providers"),
-    dependencies: list("dependencies"),
+    cloud_providers: exposure
+      ? [
+          ...new Set(
+            exposure.services
+              .filter((s) => s.role === "Cloud")
+              .map((s) => s.name),
+          ),
+        ]
+      : list("cloud_providers"),
+    dependencies: exposure
+      ? [
+          ...new Set(
+            exposure.services
+              .filter((s) => s.role !== "Cloud")
+              .map((s) => s.name),
+          ),
+        ]
+      : list("dependencies"),
     sensitive_data: data.getAll("kind").map((kind, i) => ({
       kind: String(kind).trim(),
       records: Number(counts[i]),

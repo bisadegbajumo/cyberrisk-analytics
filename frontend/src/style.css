@@ -631,3 +631,35 @@ body {
   text-align: right;
   color: var(--teal);
 }
+#cyberdesk .profile fieldset.service {
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+  margin: 20px 0;
+}
+#cyberdesk .service legend {
+  font-weight: 650;
+  color: var(--teal);
+  padding-right: 12px;
+  max-width: 100%;
+}
+#cyberdesk .service .fields {
+  margin-top: 8px;
+}
+#cyberdesk .remove-service {
+  color: var(--sub);
+  font-size: 12px;
+  margin-left: auto;
+}
+#cyberdesk .service-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+#cyberdesk .service-add select {
+  margin-left: 8px;
+  max-width: 100%;
+}

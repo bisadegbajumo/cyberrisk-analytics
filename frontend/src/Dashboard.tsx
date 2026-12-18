@@ -39,7 +39,7 @@ export function Dashboard({
         <div className="line">
           <h2>Risk breakdown</h2>
           <span className="dim">
-            Green shows risk points · Track length shows the maximum
+            Risk points · Track length shows the maximum
           </span>
         </div>
         {factors.map(({ name, value, maximum }) => {
