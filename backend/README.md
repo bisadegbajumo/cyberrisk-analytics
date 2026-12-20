@@ -25,6 +25,7 @@ Explore the [interactive API documentation](http://127.0.0.1:8010/docs). The dev
 | POST | `/api/businesses` | 201 with the generated reference and synthetic flag |
 | GET | `/api/businesses/{reference}` | One profile or 404 |
 | PUT | `/api/businesses/{reference}` | Complete replacement of editable fields or 404 |
+| POST | `/api/businesses/{reference}/assessment` | Assess a saved business without writing to the database |
 | GET | `/api/demo` | Original read-only Stage 1A fixture |
 
 Try a read without changing any data.
@@ -33,7 +34,21 @@ Try a read without changing any data.
 curl -s http://127.0.0.1:8010/api/businesses/CR-2026-0142 | .venv/bin/python -m json.tool
 ```
 
-For POST or PUT, send the editable fields only. Remove `reference` and `synthetic` from copied responses. Omitting optional fields in a PUT resets them to defaults. Validation failures return 422. Database failures return 503.
+For profile creation or replacement, send the editable fields only. Remove `reference` and `synthetic` from copied responses. Omitting optional fields in a PUT resets them to defaults. Validation failures return 422. Database failures return 503.
+
+## Stage 1C assessment
+
+From this directory, try the original sample business.
+
+```sh
+curl -s http://127.0.0.1:8010/api/businesses/CR-2026-0142/assessment \
+  -H 'Content-Type: application/json' \
+  -d '{"mfa":"Partial","endpoint":"Implemented","training":"Partial","recovery":"Partial","backups":"Absent","unresolved":"Unknown"}' | .venv/bin/python -m json.tool
+```
+
+Each control accepts Implemented, Partial, Absent or Unknown. The unresolved incident question accepts Yes, No or Unknown. Omitted answers default to Unknown. Invalid answers return 422 and missing businesses return 404.
+
+[Rules](app/rules.py) validates the [configuration](config/scoring_v1.json) at startup. When changing assumptions, bump the version, restart the server and run the [engine tests](tests/test_assessment.py). The [engine](app/assessment.py) takes validated objects and can run without SQLite or HTTP.
 
 ## Exposure data
 

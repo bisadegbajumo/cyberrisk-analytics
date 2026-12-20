@@ -1,47 +1,65 @@
 import { AssessmentSummary } from "./AssessmentSummary";
-import type { Preview } from "./demo";
+import type { Assessment, Answers } from "./assessment";
 
 type Props = {
-  result: Preview;
-  answers: number[];
-  onChange: (answers: number[]) => void;
+  result: Assessment;
+  answers: Answers;
+  onChange: (answers: Answers) => void;
+  incidents: number;
 };
-
-export function SecurityControls({ result, answers, onChange }: Props) {
-  const { rows, complete } = result;
-  function updateAnswer(index: number, choice: number) {
-    onChange(answers.map((answer, i) => (i === index ? choice : answer)));
-  }
+export function SecurityControls({
+  result,
+  answers,
+  onChange,
+  incidents,
+}: Props) {
   return (
     <>
       <article>
-        <div className="line">
-          <h2>Control assessment</h2>
-          <span className="tag">
-            {complete} of {rows.length} complete
-          </span>
-        </div>
-        {rows.map((r, i) => (
-          <label className="line row" key={r.name}>
+        <h2>Control assessment</h2>
+        <p className="dim">
+          Choose Unknown when evidence is missing. The model assigns a
+          provisional penalty and flags it for review.
+        </p>
+        {result.rows.map((row) => (
+          <label className="line row" key={row.key}>
             <span>
-              <b>{r.name}</b>
+              <b>{row.name}</b>
               <span className="dim" style={{ display: "block" }}>
-                {r.value ? "+" + r.value + " demo points" : "✓ In place"}
+                Risk penalty · {row.value}/100
               </span>
             </span>
             <select
-              aria-label={r.name}
-              value={answers[i]}
-              onChange={(e) => updateAnswer(i, e.target.selectedIndex)}
+              aria-label={row.name}
+              value={answers[row.key]}
+              onChange={(event) =>
+                onChange({ ...answers, [row.key]: event.target.value })
+              }
             >
-              {r.choices.map((s, k) => (
-                <option key={s} value={k}>
-                  {s}
-                </option>
+              {result.stages.map((stage) => (
+                <option key={stage}>{stage}</option>
               ))}
             </select>
           </label>
         ))}
+        {incidents > 0 && (
+          <label className="line row">
+            Any unresolved incidents?
+            <select
+              value={answers.unresolved}
+              onChange={(e) =>
+                onChange({
+                  ...answers,
+                  unresolved: e.target.value as Answers["unresolved"],
+                })
+              }
+            >
+              <option>Unknown</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </label>
+        )}
       </article>
       <AssessmentSummary result={result} />
     </>

@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
-import { defaults, preview } from "./demo";
+import { initialAnswers, useAssessment, type Answers } from "./assessment";
 import { type Business } from "./profiles";
 import { ProfileForm } from "./ProfileForm";
 import { Dashboard } from "./Dashboard";
@@ -36,10 +36,12 @@ export function Workspace({ initial }: { initial: Business | null }) {
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const [answersByBusiness, setAnswersByBusiness] = useState<
-    Record<string, number[]>
+    Record<string, Answers>
   >({});
-  const answers = answersByBusiness[selectedReference] ?? defaults;
-  function setAnswers(values: number[]) {
+  const answers =
+    answersByBusiness[selectedReference] ?? initialAnswers(selectedReference);
+  const { result, failed, retry } = useAssessment(profile, answers);
+  function setAnswers(values: Answers) {
     setAnswersByBusiness({ ...answersByBusiness, [selectedReference]: values });
   }
   useEffect(() => {
@@ -94,7 +96,7 @@ export function Workspace({ initial }: { initial: Business | null }) {
         {editor}
       </main>
     );
-  const result = preview(answers, profile.incidents);
+
   const description = [
     profile.industry,
     profile.country,
@@ -191,13 +193,25 @@ export function Workspace({ initial }: { initial: Business | null }) {
               ? null
               : action("Dashboard", "Dashboard")}
         </div>
-        {page === "Dashboard" && (
+        {!result &&
+          page !== "Business profile" &&
+          page !== "Assessment history" &&
+          (failed ? (
+            <article role="alert">
+              Assessment unavailable. Check the local API.{" "}
+              <button onClick={retry}>Retry</button>
+            </article>
+          ) : (
+            <p role="status">Calculating assessment…</p>
+          ))}
+        {result && page === "Dashboard" && (
           <Dashboard result={result} review={() => go("Security controls")} />
         )}
         {page === "Business profile" && editor}
-        {page === "Security controls" && (
+        {result && page === "Security controls" && (
           <SecurityControls
             result={result}
+            incidents={profile.incidents}
             answers={answers}
             onChange={setAnswers}
           />
@@ -211,7 +225,7 @@ export function Workspace({ initial }: { initial: Business | null }) {
             </p>
           </article>
         )}
-        {page === "Report preview" && (
+        {result && page === "Report preview" && (
           <ReportPreview
             profile={profile}
             result={result}
@@ -219,7 +233,7 @@ export function Workspace({ initial }: { initial: Business | null }) {
           />
         )}
         <footer className="dim">
-          Illustrative preview · Sample controls reset on refresh · No offer of
+          Illustrative preview · Control answers reset on refresh · No offer of
           cover
         </footer>
       </main>

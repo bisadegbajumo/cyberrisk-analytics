@@ -1,0 +1,25 @@
+{
+  "version": "1C.1",
+  "bands": {"Very low": 20, "Low": 40, "Moderate": 60, "High": 80, "Critical": 100},
+  "penalties": {"Implemented": 0, "Partial": 50, "Absent": 100, "Unknown": 75},
+  "categories": {
+    "Identity and access": {"frequency": 30, "severity": 10, "inputs": {"mfa": 100}},
+    "Endpoint and network": {"frequency": 30, "severity": 10, "inputs": {"endpoint": 100}},
+    "Data protection": {"frequency": 5, "severity": 25, "inputs": {"backups": 75, "records": 25}},
+    "Business resilience": {"frequency": 10, "severity": 30, "inputs": {"training": 25, "recovery": 35, "interruption": 25, "recovery_gap": 15}},
+    "Third-party exposure": {"frequency": 5, "severity": 15, "inputs": {"services": 100}},
+    "Incident history": {"frequency": 20, "severity": 10, "inputs": {"incidents": 100}}
+  },
+  "incident_cap": 3,
+  "record_cap": 100000,
+  "service_criticality": {"Low": 10, "Moderate": 40, "High": 70, "Critical": 100},
+  "appetite": {
+    "refer_from": 41, "decline_from": 81,
+    "critical_controls": ["mfa", "backups", "endpoint"],
+    "mandatory_review": {"mfa":["Partial","Absent"], "backups":["Absent"]},
+    "unknown_count": 2,
+    "unresolved_incident": true,
+    "critical_dependency_without_alternative": true,
+    "recovery_gap": true
+  }
+}

@@ -148,8 +148,7 @@ export function ProfileForm({
         <article className="wide">
           <h2>Incidents and insurance claims</h2>
           <div className="dim">
-            Last three years · Only the first two incidents affect the demo
-            score.
+            Last three years · Include all incidents, even if no claim followed.
           </div>
           <div className="fields">
             <Numeric

@@ -72,7 +72,8 @@ export function ExposureSummary({ profile }: { profile: Business }) {
         </>
       )}
       <p className="dim">
-        These details do not affect the current demo score or recommendation.
+        The model uses service dependencies, revenue reliance and recovery gaps.
+        Monetary amounts are for review only.
       </p>
     </>
   );

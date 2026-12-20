@@ -114,3 +114,15 @@ def test_structured_services_and_financial_exposure(client):
 ])
 def test_invalid_exposure(client, bad):
     assert client.post(URL, json=PROFILE | {"exposure": bad}).status_code == 422
+
+
+def test_preview_route_validates_and_does_not_write(client):
+    saved = client.post(URL, json=PROFILE).json()
+    path = URL + "/" + saved["reference"]
+    result = client.post(path + "/assessment", json={}).json()
+    assert result["decision"] == "Refer"
+    assert len(result["factors"]) == 6
+    assert client.get(path).json() == saved
+    for invalid in [{"mfa":"Sometimes"}, {"frequency":100}, {"mfa":1}]:
+        assert client.post(path + "/assessment", json=invalid).status_code == 422
+    assert client.post(URL + "/absent/assessment", json={}).status_code == 404

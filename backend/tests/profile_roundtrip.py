@@ -17,10 +17,14 @@ def roundtrip():
         database.engine = create_engine(f"sqlite:///{Path(tmp) / 'test.db'}")
         database.Base.metadata.create_all(database.engine)
         with TestClient(app) as client:
-            saved = client.post("/api/businesses", json=json.load(sys.stdin))
+            payload = json.load(sys.stdin)
+            saved = client.post("/api/businesses", json=payload["profile"])
             assert saved.status_code == 201, saved.text
             database.engine.dispose()
-            print(client.get("/api/businesses/" + saved.json()["reference"]).text)
+            path = "/api/businesses/" + saved.json()["reference"]
+            result = client.post(path + "/assessment", json=payload["answers"])
+            assert result.status_code == 200, result.text
+            print(json.dumps({"profile": client.get(path).json(), "assessment": result.json()}))
         database.engine.dispose()
 
 

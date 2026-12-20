@@ -2,22 +2,39 @@
 
 [Project overview and roadmap](../README.md#development-roadmap)
 
-## Stage 1B.1 · Current behaviour
+## Stage 1C · Scoring version 1C.1
 
-This synthetic demonstration has two independent outputs. The score summarises five sample controls and recent incidents. The report also lists facts and questions about business interruption. Those questions do not change the score, decision or premium. There is no pricing model yet.
+The [configuration](../backend/config/scoring_v1.json) contains illustrative assumptions chosen for this project. No commercial claims data was used to calibrate them. Higher values indicate more risk. Frequency and severity rank relative concerns on a 0–100 scale. Neither estimates incident probability, expected claim count, loss in pounds or a premium.
 
 ### Reproduce the score
 
-| Input | Available raw points |
-| --- | --- |
-| MFA | 0, 10, 15 |
-| Immutable backups | 0, 6 |
-| Recovery testing | 0, 3, 6 |
-| Security training | 0, 3, 6 |
-| Endpoint protection | 0, 6, 12 |
-| Incidents over three years | 5 each, capped at 10 |
+The [engine](../backend/app/assessment.py) assigns each control a penalty of 0 for Implemented, 50 for Partial, 100 for Absent and 75 for Unknown. Unknown triggers an evidence request. The five existing questions are proxies until Stage 1D.
 
-The [preview](../frontend/src/demo.ts) rounds 100 times the sum divided by 55. Northbridge starts at 27 raw points, or 49/100. The five [bands](../frontend/src/bands.ts) cover 0–20, 21–40, 41–60, 61–80 and 81–100. Above 80 the demo declines. Otherwise a score above 40 or absent MFA triggers referral. Remaining cases receive Accept. These assumptions have no commercial claims calibration. A score of 49 does not mean a 49% incident probability.
+| Category | Inputs within category | Frequency weight | Severity weight | Maximum overall points |
+| --- | --- | ---: | ---: | ---: |
+| Identity and access | MFA | 30% | 10% | 20 |
+| Endpoint and network | Endpoint protection | 30% | 10% | 20 |
+| Data protection | 75% backups, 25% sensitive record volume | 5% | 25% | 15 |
+| Business resilience | 25% training, 35% recovery tests, 25% dependent revenue, 15% recovery gap | 10% | 30% | 20 |
+| Third-party exposure | Highest service risk | 5% | 15% | 10 |
+| Incident history | Three-year incident count | 20% | 10% | 15 |
+
+- Scale declared records and incidents linearly to 100 at 100,000 records and three incidents respectively. Cap both at 100. An empty data inventory counts as unknown.
+- Use the percentage of revenue dependent on critical services directly. A recovery target exceeding tolerable downtime scores 100, otherwise 0. Missing figures give the affected input 75.
+- For each service, multiply criticality (10 low, 40 moderate, 70 high, 100 critical, 75 unknown) by the average of alternative and failover penalties divided by 100. An alternative scores 0, no alternative 100. Failover scores 0 when tested, 50 when partly tested and 100 when untested. Unknown answers score 75. Use the highest result across services. Without a structured inventory use 75. This cannot distinguish an unreported inventory from a confirmed absence of dependencies.
+- Industry, turnover, staff size, claims notes, insurance limits and costs remain context. The model assigns no sector-specific vulnerability or premium.
+
+Compute each category as a weighted average. Apply each column of weights independently, average the two unrounded indicators equally and round half up to a whole number. The displayed components round independently. The comparison without safeguards sets the five controls to Absent and removes service mitigations while holding exposure, recovery gap and history fixed. It is a sensitivity exercise with a limited definition of inherent risk.
+
+**Northbridge example.** With the original sample profile, resilience contributes 12 points, data protection about 11.25, identity 10, third parties 7.5, incidents 5 and endpoint 0. The total rounds to 46. Implementing MFA removes 50 × 20% = 10 points.
+
+### Referral policy
+
+Bands run from Very low (0–20) through Low (21–40), Moderate (41–60), High (61–80) and Critical (81–100).
+
+1. Decline only if the score still reaches 81 when missing inputs receive their most favourable treatment.
+2. Otherwise refer at 41 or above, or when a mandatory rule fires. These include partial or absent MFA, absent backups, unknown MFA, backups or endpoint protection, two or more unknown controls, unresolved or unconfirmed incident closure, a recovery gap or a critical service with no alternative.
+3. Accept remaining cases. All outcomes are illustrative and depend on self-reported evidence.
 
 ### Business interruption evidence
 
@@ -39,9 +56,9 @@ Leave figures blank for unknown. Zero is explicit. Recovery targets are company-
 
 ## Design for later phases
 
-### Stage 1C and 1D
+### Stage 1D
 
-Use six assessment categories covering identity and access, endpoint and network security, data protection, resilience, third parties and incident history. Document weights, evidence and sensitivity tests with a versioned configuration. Separate inherent exposure from the effect of controls. Keep unknown answers visible. Avoid double counting a single weakness across categories.
+Replace the five broad questions with evidence across twelve control areas. Revisit the weights and test sensitivity before changing the configuration version.
 
 | Priority area | Evidence to request | Proposed indicator |
 | --- | --- | --- |

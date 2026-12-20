@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import database
+from .assessment import Answers, assess
 from .database import Business
 from .schemas import BusinessOption, Profile, Saved, SearchPage
 
@@ -75,3 +76,11 @@ def update_profile(reference: str, profile: Profile) -> Saved:
         for field, value in profile.model_dump().items():
             setattr(record, field, value)
         return to_response(record)
+
+
+@router.post("/{reference}/assessment")
+def assess_business(reference: str, answers: Answers) -> dict:
+    """Recalculate the selected saved business without creating a history record."""
+    with Session(database.engine) as session:
+        profile = to_response(find_business(session, reference))
+    return assess(profile, answers)

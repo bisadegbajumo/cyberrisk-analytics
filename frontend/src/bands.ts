@@ -1,42 +1,15 @@
-export const bands = [
-  {
-    level: "Very low",
-    colour: "#448160",
-    meaning: "Few gaps appear in the sample controls.",
-    action: "Accept if checks pass. Confirm controls at renewal.",
-  },
-  {
-    level: "Low",
-    colour: "#99b58a",
-    meaning: "Some gaps remain, but their combined score is limited.",
-    action: "Accept if checks pass. Agree a date to address outstanding gaps.",
-  },
-  {
-    level: "Moderate",
-    colour: "#e1b554",
-    meaning: "Control gaps or previous incidents warrant closer review.",
-    action:
-      "Refer to an underwriter. Request evidence for the largest risk drivers.",
-  },
-  {
-    level: "High",
-    colour: "#d88955",
-    meaning: "Substantial gaps could hinder prevention or recovery.",
-    action:
-      "Refer for senior review. Request a remediation plan and evidence of recovery tests.",
-  },
-  {
-    level: "Critical",
-    colour: "#b95543",
-    meaning:
-      "The combined gaps and incident history approach the maximum score.",
-    action:
-      "Decline under the demo rules. Reassess after verifying improvements.",
-  },
-].map((band, i) => ({
-  ...band,
-  range: (i === 0 ? 0 : i * 20 + 1) + "–" + (i + 1) * 20,
-}));
-export function bandFor(score: number) {
-  return bands[Math.max(0, Math.ceil(score / 20) - 1)];
+const colours = ["#448160", "#99b58a", "#e1b554", "#d88955", "#b95543"];
+export function displayBands(ceilings: Record<string, number>) {
+  let start = 0;
+  return Object.entries(ceilings).map(([level, end], i) => {
+    const band = {
+      level,
+      start,
+      end,
+      colour: colours[i],
+      range: (start === 0 ? 0 : start + 1) + "–" + end,
+    };
+    start = end;
+    return band;
+  });
 }

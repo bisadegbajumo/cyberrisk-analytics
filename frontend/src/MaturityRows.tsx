@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
-import type { Preview } from "./demo";
+import type { groupControls } from "./assessment";
 
-export function MaturityRows({ groups }: { groups: Preview["groups"] }) {
+export function MaturityRows({
+  groups,
+}: {
+  groups: ReturnType<typeof groupControls>;
+}) {
   const [hover, setHover] = useState("");
   const [pinned, setPinned] = useState("");
   const active = hover || pinned;

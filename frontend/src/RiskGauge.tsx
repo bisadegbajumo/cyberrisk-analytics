@@ -1,16 +1,24 @@
 import { useState } from "react";
-import { bands } from "./bands";
+import { displayBands } from "./bands";
 
-export function RiskGauge({ score }: { score: number }) {
+import type { Assessment } from "./assessment";
+export function RiskGauge({
+  score,
+  ceilings,
+}: {
+  score: number;
+  ceilings: Record<string, number>;
+}) {
+  const bands = displayBands(ceilings);
   const [active, setActive] = useState<number | null>(null);
   return (
     <div className="gauge">
       <svg viewBox="0 0 220 119" role="group" aria-label="Risk bands">
-        {bands.map(({ level, range, colour }, i) => (
+        {bands.map(({ level, range, colour, start, end }, i) => (
           <path
             key={level}
-            d="M14 110 A96 96 0 0 1 32.335 53.573"
-            transform={`rotate(${36 * i} 110 110)`}
+            d={`M14 110 A96 96 0 0 1 ${110 - 96 * Math.cos((Math.PI * (end - start)) / 100)} ${110 - 96 * Math.sin((Math.PI * (end - start)) / 100)}`}
+            transform={`rotate(${1.8 * start} 110 110)`}
             fill="none"
             stroke={colour}
             strokeWidth={active === i ? 20 : 16}
@@ -54,7 +62,8 @@ export function RiskGauge({ score }: { score: number }) {
   );
 }
 
-export function BandGuide({ level }: { level: string }) {
+export function BandGuide({ result }: { result: Assessment }) {
+  const bands = displayBands(result.bands);
   return (
     <details className="guide">
       <summary>Risk bands and suggested actions</summary>
@@ -64,16 +73,26 @@ export function BandGuide({ level }: { level: string }) {
             <span className="dot" style={{ background: band.colour }} />
             {band.level} · {band.range}
           </b>
-          {level === band.level && <span className="tag">Current score</span>}
-          <div>
-            {band.meaning} {band.action}
-          </div>
+          {result.level === band.level && (
+            <span className="tag">Current score</span>
+          )}
+          <div>{guidance[band.level]}</div>
         </div>
       ))}
       <div className="dim">
-        Missing MFA triggers referral even in the two lowest bands. These
-        illustrative bands are not validated against commercial claims.
+        Refer from {result.refer_from}. Decline from {result.decline_from} only
+        if supported by confirmed evidence. Separate referral rules may apply
+        even with a low score.
       </div>
     </details>
   );
 }
+
+const guidance: Record<string, string> = {
+  "Very low": "Few indicators of risk. Confirm the evidence at renewal.",
+  Low: "Address remaining gaps and check for mandatory referrals.",
+  Moderate: "Review the largest contributors and request supporting evidence.",
+  High: "Request a remediation plan and verify recovery arrangements.",
+  Critical:
+    "Escalate urgently and check whether the result depends on unknown answers.",
+};

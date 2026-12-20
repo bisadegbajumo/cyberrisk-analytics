@@ -1,3 +1,7 @@
+import { Dashboard } from "../src/Dashboard";
+import { SecurityControls } from "../src/SecurityControls";
+import { ReportPreview } from "../src/ReportPreview";
+import { initialAnswers } from "../src/assessment";
 import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ExposureSummary } from "../src/ExposureSummary";
@@ -28,16 +32,38 @@ test("profile form payload survives FastAPI, SQLite and report rendering", () =>
   cloud.criticality = "Critical";
   cloud.alternative = "No";
   const payload = fromForm(form, [cloud, newService("Identity", "Test ID")]);
+  const answers = initialAnswers("CR-2026-0142");
   const output = execFileSync(
     ".venv/bin/python",
     ["-m", "tests.profile_roundtrip"],
     {
       cwd: "../backend",
-      input: JSON.stringify(payload),
+      input: JSON.stringify({ profile: payload, answers }),
       encoding: "utf8",
     },
   );
-  const saved = JSON.parse(output);
+  const { profile: saved, assessment: result } = JSON.parse(output);
+  const views = [
+    <Dashboard result={result} review={() => {}} />,
+    <SecurityControls
+      result={result}
+      answers={answers}
+      incidents={saved.incidents}
+      onChange={() => {}}
+    />,
+    <ReportPreview profile={saved} result={result} description="Synthetic" />,
+  ];
+  for (const view of views) {
+    const text = renderToStaticMarkup(view).replace(/<[^>]+>/g, "");
+    expect(text).toContain(result.level);
+    expect(text.replaceAll(" ", "")).toContain(result.score + "/100");
+  }
+  const dashboard = renderToStaticMarkup(views[0]);
+  expect(dashboard).toContain("Business resilience");
+  expect(dashboard).toContain("Identity and access");
+  expect(dashboard).toContain("Recovery target exceeds downtime tolerance.");
+  expect(result.decision).toBe("Refer");
+
   expect(saved.exposure).toEqual(payload.exposure);
   const report = renderToStaticMarkup(<ExposureSummary profile={saved} />);
   expect(report).toContain("£1,500,000");

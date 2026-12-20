@@ -24,19 +24,19 @@ Open [the dashboard](http://127.0.0.1:5173/). [Vite](vite.config.ts) forwards re
 | Explain review prompts | [exposure.ts](src/exposure.ts) and [ExposureSummary.tsx](src/ExposureSummary.tsx) | Convert form values, identify gaps and render report details |
 | Change a field or validation message | [ProfileForm.tsx](src/ProfileForm.tsx) | Numeric inputs, repeated records and submit handler |
 | Change what reaches the API | [profiles.ts](src/profiles.ts) | Profile type, form conversion and requests |
-| Change a control’s options | [demo.ts](src/demo.ts) | Choices and points share the same index |
+| Change a control’s options | [assessment.ts](src/assessment.ts) | Keep answer types aligned with the API. The server supplies stages and penalties |
 | Change the questionnaire layout | [SecurityControls.tsx](src/SecurityControls.tsx) | One select per control |
-| Change a risk label or suggested action | [bands.ts](src/bands.ts) | Shared band descriptions and boundaries |
+| Change a risk label or suggested action | [bands.ts](src/bands.ts) | Display colours and descriptions. Band boundaries come from the API |
 | Change the chart or hover labels | [Dashboard.tsx](src/Dashboard.tsx) and [RiskGauge.tsx](src/RiskGauge.tsx) | Factor bars, SVG arcs and hover state |
 | Change shared results or report wording | [AssessmentSummary.tsx](src/AssessmentSummary.tsx) and [ReportPreview.tsx](src/ReportPreview.tsx) | Both use the same preview result |
 | Change layout or colours | [style.css](src/style.css) | Search for the class name or the variables under #cyberdesk |
 
 ## What survives a refresh?
 
-The URL fragment identifies the selected profile. The API returns the saved data. React keeps edits to security answers in `answersByBusiness`, keyed by the company reference. Switching companies preserves those answers in the current page session. Reloading clears them. The preview is calculated from the current inputs on every render.
+The URL fragment identifies the selected profile. The API returns the saved data. React keeps edits to security answers in `answersByBusiness`, keyed by the company reference. Switching companies preserves those answers in the current page session. Reloading clears them. The useAssessment hook requests a new calculation when the saved profile or answers change. It cancels obsolete requests and only renders results matching the current inputs.
 
 ## Check your work
 
-Run `npm test` for [scoring examples](src/demo.test.ts), [form conversion](src/profiles.test.ts) and [view consistency](src/views.test.tsx). Run `npm run build` for TypeScript checking and a production build. These tests do not click through a browser. Check both the dashboard and report after a visual change.
+Run `npm test` for [answer defaults](src/assessment.test.ts) and [FastAPI integration](tests/exposure.integration.test.jsx), [form conversion](src/profiles.test.ts) and [view consistency](src/views.test.tsx). Run `npm run build` for TypeScript checking and a production build. These tests do not click through a browser. Check both the dashboard and report after a visual change.
 
 The [exposure integration test](tests/exposure.integration.test.jsx) requires the backend virtual environment from the root setup instructions. It sends a form payload through FastAPI's test client into temporary SQLite storage and renders the returned profile in the report. No running server is required.

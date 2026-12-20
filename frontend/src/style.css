@@ -663,3 +663,22 @@ body {
   margin-left: 8px;
   max-width: 100%;
 }
+#cyberdesk .indicator-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 14px 0;
+}
+#cyberdesk .indicator-grid div {
+  flex: 1 1 130px;
+  background: var(--soft);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+#cyberdesk .indicator-grid b {
+  display: block;
+  font-size: 24px;
+}
+#cyberdesk .bar {
+  grid-template-columns: minmax(104px, 26%) 1fr 80px;
+}

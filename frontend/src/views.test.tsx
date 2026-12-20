@@ -1,57 +1,30 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { Dashboard } from "./Dashboard";
-import { ReportPreview } from "./ReportPreview";
-import { SecurityControls } from "./SecurityControls";
-import { defaults, preview } from "./demo";
-import type { Business } from "./profiles";
+import { groupControls, type Assessment, type Stage } from "./assessment";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RiskGauge } from "./RiskGauge";
 
-const profile: Business = {
-  reference: "TEST",
-  synthetic: true,
-  name: "Synthetic Ltd",
-  country: "Ireland",
-  industry: "Retail",
-  employees: 50,
-  revenue: 1000000,
-  claims: 0,
-  incidents: 1,
-  incident_notes: "",
-  claim_notes: "",
-  sensitive_data: [],
-  cloud_providers: [],
-  dependencies: [],
-  coverage: null,
-};
-
-test("all three assessment views display the same result", () => {
-  const result = preview(defaults, profile.incidents);
-  const views = [
-    <Dashboard result={result} review={() => {}} />,
-    <SecurityControls result={result} answers={defaults} onChange={() => {}} />,
-    <ReportPreview result={result} description="Retail" profile={profile} />,
-  ];
-  for (const view of views) {
-    const html = renderToStaticMarkup(view);
-    expect(html).toContain("Moderate");
-    expect(html.replace(/<[^>]+>/g, "")).toMatch(/49\s*\/\s*100/);
-  }
+test("controls remain visible in the right group, even with missing evidence", () => {
+  const stages: Stage[] = ["Implemented", "Partial", "Absent", "Unknown"];
+  const result = {
+    stages,
+    rows: [{ name: "MFA", key: "mfa", answer: "Unknown", value: 75 }],
+  } as Assessment;
+  expect(groupControls(result).Unknown[0].name).toBe("MFA");
+  expect(groupControls(result).Partial).toHaveLength(0);
 });
-
-test("tracks scale to factor maxima and fills show points on a common scale", () => {
-  const result = preview(defaults, 1);
+test("gauge uses configured ceilings", () => {
   const html = renderToStaticMarkup(
-    <Dashboard result={result} review={() => {}} />,
+    <RiskGauge
+      score={30}
+      ceilings={{
+        "Very low": 15,
+        Low: 37,
+        Moderate: 61,
+        High: 80,
+        Critical: 100,
+      }}
+    />,
   );
-  const widths = Array.from(
-    html.matchAll(
-      /class="rail"[^>]*width:([\d.]+)%"[^>]*><div style="width:([\d.]+)%"/g,
-    ),
-    (match) => [Number(match[1]), Number(match[2])],
-  );
-  const [mfa, backups] = widths;
-  expect(mfa[0]).toBe(100);
-  expect(mfa[1]).toBeCloseTo((100 * 10) / 15);
-  expect(backups).toEqual([40, 100]);
-  expect(html).toContain("Immutable backups · 6 of 6 points (100%)");
+  expect(html).toContain("Low risk, 16–37");
+  expect(html).toContain("30");
 });
