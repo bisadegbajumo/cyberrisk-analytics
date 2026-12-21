@@ -7,7 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import database
-from .assessment import Answers, assess
+from .assessment import assess
+from .questionnaire import Answers, Draft
 from .database import Business
 from .schemas import BusinessOption, Profile, Saved, SearchPage
 
@@ -84,3 +85,17 @@ def assess_business(reference: str, answers: Answers) -> dict:
     with Session(database.engine) as session:
         profile = to_response(find_business(session, reference))
     return assess(profile, answers)
+
+
+@router.get("/{reference}/questionnaire")
+def read_questionnaire(reference: str) -> Draft | None:
+    with Session(database.engine) as session:
+        data = find_business(session, reference).questionnaire
+        return Draft.model_validate(data) if data is not None else None
+
+
+@router.put("/{reference}/questionnaire")
+def save_questionnaire(reference: str, draft: Draft) -> Draft:
+    with Session(database.engine) as session, session.begin():
+        find_business(session, reference).questionnaire = draft.model_dump()
+    return draft

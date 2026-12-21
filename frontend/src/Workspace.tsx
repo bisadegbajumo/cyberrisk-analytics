@@ -9,13 +9,16 @@ import {
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
-import { initialAnswers, useAssessment, type Answers } from "./assessment";
+import { useQuestionnaire } from "./useQuestionnaire";
+import { useAssessment } from "./assessment";
 import { type Business } from "./profiles";
 import { ProfileForm } from "./ProfileForm";
 import { Dashboard } from "./Dashboard";
 import { SecurityControls } from "./SecurityControls";
 import { ReportPreview } from "./ReportPreview";
-import { money } from "./format";
+import { AssessmentHistory } from "./AssessmentHistory";
+import { ReportActions } from "./ReportActions";
+import { describe } from "./format";
 
 const pages = {
   Dashboard: LayoutDashboard,
@@ -35,15 +38,12 @@ export function Workspace({ initial }: { initial: Business | null }) {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [answersByBusiness, setAnswersByBusiness] = useState<
-    Record<string, Answers>
-  >({});
-  const answers =
-    answersByBusiness[selectedReference] ?? initialAnswers(selectedReference);
-  const { result, failed, retry } = useAssessment(profile, answers);
-  function setAnswers(values: Answers) {
-    setAnswersByBusiness({ ...answersByBusiness, [selectedReference]: values });
-  }
+  const questionnaire = useQuestionnaire(selectedReference);
+  const { draft, status } = questionnaire;
+  const { result, form, failed, retry } = useAssessment(
+    profile,
+    draft?.answers,
+  );
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -64,6 +64,7 @@ export function Workspace({ initial }: { initial: Business | null }) {
     if (target === page || !canLeave()) return;
     setCreating(false);
     setPage(target);
+    window.scrollTo(0, 0);
   }
   function selectBusiness(record: Business) {
     setProfile(record);
@@ -97,12 +98,7 @@ export function Workspace({ initial }: { initial: Business | null }) {
       </main>
     );
 
-  const description = [
-    profile.industry,
-    profile.country,
-    money(profile.revenue) + " revenue",
-    profile.employees + " employees",
-  ].join("　·　");
+  const description = describe(profile);
   const action = (target: Page, label: string) => (
     <button className="primary" onClick={() => go(target)}>
       {label}
@@ -194,47 +190,79 @@ export function Workspace({ initial }: { initial: Business | null }) {
               : action("Dashboard", "Dashboard")}
         </div>
         {!result &&
+          !(form && page === "Security controls") &&
           page !== "Business profile" &&
           page !== "Assessment history" &&
-          (failed ? (
+          (failed || questionnaire.failed ? (
             <article role="alert">
               Assessment unavailable. Check the local API.{" "}
-              <button onClick={retry}>Retry</button>
+              <button
+                onClick={questionnaire.failed ? questionnaire.retry : retry}
+              >
+                Retry
+              </button>
             </article>
           ) : (
             <p role="status">Calculating assessment…</p>
           ))}
-        {result && page === "Dashboard" && (
-          <Dashboard result={result} review={() => go("Security controls")} />
+        {result && draft && page === "Dashboard" && (
+          <Dashboard
+            key={selectedReference}
+            result={result}
+            profile={profile}
+            answers={draft.answers}
+            review={() => go("Security controls")}
+            editProfile={() => go("Business profile")}
+          />
         )}
         {page === "Business profile" && editor}
-        {result && page === "Security controls" && (
+        {form && draft && page === "Security controls" && (
           <SecurityControls
-            result={result}
+            key={selectedReference}
+            result={form}
+            pending={!result}
+            status={status}
+            save={questionnaire.save}
+            evidence={draft.evidence}
+            onEvidence={(evidence) => questionnaire.edit({ evidence })}
             incidents={profile.incidents}
-            answers={answers}
-            onChange={setAnswers}
+            answers={draft.answers}
+            onChange={(answers) => questionnaire.edit({ answers })}
           />
         )}
         {page === "Assessment history" && (
-          <article>
-            <h2>No saved assessments</h2>
-            <p>
-              This assessment is an unsaved draft. Assessment history will be
-              available in Stage 1F.
-            </p>
-          </article>
-        )}
-        {result && page === "Report preview" && (
-          <ReportPreview
-            profile={profile}
-            result={result}
-            description={description}
+          <AssessmentHistory
+            key={selectedReference}
+            reference={selectedReference}
+            openPreview={() => go("Report preview")}
           />
         )}
+        {result && draft && page === "Report preview" && (
+          <>
+            <ReportActions
+              key={selectedReference}
+              review={{ profile, ...draft, version: result.version }}
+              busy={busy}
+              setBusy={setBusy}
+              onSaved={() => {
+                setPage("Assessment history");
+                window.scrollTo(0, 0);
+              }}
+            />
+            <ReportPreview
+              profile={profile}
+              result={result}
+              description={description}
+              evidence={draft.evidence}
+            />
+          </>
+        )}
         <footer className="dim">
-          Illustrative preview · Control answers reset on refresh · No offer of
-          cover
+          Illustrative preview ·{" "}
+          {status === "saved"
+            ? "Questionnaire saved"
+            : "Save your draft in Security controls to keep changes"}{" "}
+          · No offer of cover
         </footer>
       </main>
     </div>

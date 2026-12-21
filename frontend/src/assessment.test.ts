@@ -1,3 +1,4 @@
+import { withImprovements } from "./ControlScenario";
 import { expect, test } from "vitest";
 import { displayBands } from "./bands";
 import { initialAnswers } from "./assessment";
@@ -23,4 +24,22 @@ test("range labels follow the server thresholds", () => {
     "62–80",
     "81–100",
   ]);
+});
+
+test("a preview can combine changes without mutating draft or incident closure", () => {
+  const draft = Object.freeze({
+    ...initialAnswers("CR-2026-0142"),
+    unresolved: "Yes" as const,
+  });
+  const preview = withImprovements(draft, ["mfa", "backups", "third_party"]);
+  expect(preview).toEqual({
+    ...draft,
+    mfa: "Implemented",
+    backups: "Implemented",
+    third_party: "Implemented",
+  });
+  expect(draft.mfa).toBe("Partial");
+  expect(draft.backups).toBe("Absent");
+  expect(draft.third_party).toBe("Unknown");
+  expect(withImprovements(draft, [])).toEqual(draft);
 });

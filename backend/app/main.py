@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from .database import DemoCase, engine
 from .profiles import router
+from .history import router as history_router
 
 app = FastAPI(title="CyberRisk Analytics")
 
@@ -36,6 +37,7 @@ def demo() -> Sample:
 
 
 app.include_router(router)
+app.include_router(history_router)
 
 
 @app.exception_handler(SQLAlchemyError)

@@ -22,9 +22,29 @@ def roundtrip():
             assert saved.status_code == 201, saved.text
             database.engine.dispose()
             path = "/api/businesses/" + saved.json()["reference"]
-            result = client.post(path + "/assessment", json=payload["answers"])
+            url = path + "/questionnaire"
+            draft = {"answers": payload["answers"], "evidence": payload["evidence"]}
+            assert client.put(url, json=draft).status_code == 200
+            database.engine.dispose()
+            saved_draft = client.get(url).json()
+            assert saved_draft == draft
+            result = client.post(path + "/assessment", json=saved_draft["answers"])
             assert result.status_code == 200, result.text
-            print(json.dumps({"profile": client.get(path).json(), "assessment": result.json()}))
+            archive = path + "/assessments"
+            review = dict(**saved_draft, profile=saved.json(), version=result.json()["version"])
+            for mfa in ("Partial", "Implemented"):
+                review["answers"]["mfa"] = mfa
+                response = client.post(archive, json=review)
+                assert response.status_code == 201, response.text
+            history = client.get(archive).json()
+            snapshots = [client.get(archive + "/" + row["id"]).json() for row in history]
+            print(json.dumps({
+                "evidence": saved_draft["evidence"],
+                "profile": client.get(path).json(),
+                "assessment": result.json(),
+                "history": history,
+                "snapshots": snapshots,
+            }))
         database.engine.dispose()
 
 

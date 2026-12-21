@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from sqlalchemy import BigInteger, JSON, create_engine
+from sqlalchemy import BigInteger, ForeignKey, JSON, LargeBinary, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 DATABASE_URL = f"sqlite:///{Path(__file__).resolve().parents[1] / 'analytics.sqlite3'}"
@@ -42,3 +42,19 @@ class Business(Base):
     dependencies: Mapped[list[str]] = mapped_column(JSON)
     coverage: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     exposure: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    questionnaire: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+
+
+class Snapshot(Base):
+    """Append-only, including the exact report issued at assessment time."""
+
+    __tablename__ = "assessments"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    reference: Mapped[str] = mapped_column(ForeignKey("businesses.reference"), index=True)
+    created_at: Mapped[str]
+    version: Mapped[str]
+    score: Mapped[int]
+    level: Mapped[str]
+    decision: Mapped[str]
+    payload: Mapped[dict] = mapped_column(JSON)
+    pdf: Mapped[bytes] = mapped_column(LargeBinary)

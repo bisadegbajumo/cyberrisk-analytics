@@ -1,18 +1,120 @@
+import { useState } from "react";
 import { MaturityRows } from "./MaturityRows";
 import { RiskGauge, BandGuide } from "./RiskGauge";
-import { groupControls, type Assessment } from "./assessment";
-import { AssessmentNotes } from "./AssessmentSummary";
-export function Dashboard({
+import { groupControls, type Answers, type Assessment } from "./assessment";
+import type { Business } from "./profiles";
+import { ControlScenario } from "./ControlScenario";
+import { RiskBreakdown } from "./RiskBreakdown";
+
+type Props = {
+  result: Assessment;
+  answers: Answers;
+  profile: Business;
+  review: () => void;
+  editProfile: () => void;
+};
+
+function UnderwritingReview({
   result,
   review,
-}: {
-  result: Assessment;
-  review: () => void;
-}) {
-  const { level, score, decision, rows, factors } = result;
+  editProfile,
+}: Pick<Props, "result" | "review" | "editProfile">) {
+  const [section, setSection] = useState("Decision");
+  const sections = [
+    {
+      name: "Decision",
+      title: "Why " + result.decision.toLowerCase() + "?",
+      items: result.reasons,
+    },
+    {
+      name: "Missing information",
+      title: "Information to verify",
+      items: result.missing,
+    },
+    {
+      name: "Actions",
+      title: "Recommended improvements",
+      items: result.actions,
+    },
+  ];
+  const current = sections.find((item) => item.name === section)!;
+  const top = result.drivers.filter((driver) => driver.points > 0).slice(0, 3);
+  return (
+    <article className="wide review-grid">
+      <div>
+        <h2>Top risk drivers</h2>
+        {top.length ? (
+          top.map((driver) => (
+            <div className="row" key={driver.key}>
+              <div className="line">
+                <b>{driver.explanation}</b>
+                <b>{driver.points} pts</b>
+              </div>
+              <span className="dim">
+                {driver.category}
+                {driver.questions.length > 0 && " · Evidence requested"}
+              </span>
+            </div>
+          ))
+        ) : (
+          <p>No factors contribute risk points.</p>
+        )}
+      </div>
+      <div>
+        <div
+          className="review-options"
+          role="group"
+          aria-label="Underwriting review"
+        >
+          {sections.map((item) => (
+            <button
+              key={item.name}
+              aria-pressed={section === item.name}
+              onClick={() => setSection(item.name)}
+            >
+              {item.name} ({item.items.length})
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          <h2>{current.title}</h2>
+          {current.items.length ? (
+            <ul>
+              {current.items.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              {section === "Actions"
+                ? "No improvements suggested. Check for outstanding evidence."
+                : "No information gaps flagged by the model."}
+            </p>
+          )}
+        </div>
+        <div className="line">
+          <button className="link" onClick={review}>
+            Review controls →
+          </button>
+          <button className="link" onClick={editProfile}>
+            Review profile →
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function Dashboard({
+  result,
+  profile,
+  answers,
+  review,
+  editProfile,
+}: Props) {
+  const { level, score, decision, rows } = result;
   const groups = groupControls(result);
   const complete = groups.Implemented.length;
-  const scale = Math.max(...factors.map((factor) => factor.maximum));
   return (
     <>
       <div className="pair">
@@ -29,16 +131,31 @@ export function Dashboard({
           <div className="decision">
             {decision} · Preliminary recommendation
           </div>
+          <div className="dim score-caption">
+            Current score with reported safeguards
+          </div>
         </article>
         <article>
-          <h2>Security control maturity</h2>
+          <div className="line">
+            <h2>Security control maturity</h2>
+            <button className="link" onClick={review}>
+              Edit answers →
+            </button>
+          </div>
           <div className="big">
             {Math.round((100 * complete) / rows.length)}%{" "}
-            <span className="dim">fully implemented</span>
+            <span className="dim">
+              fully implemented · {complete} of {rows.length}
+            </span>
           </div>
           <MaturityRows groups={groups} />
         </article>
       </div>
+      <UnderwritingReview
+        result={result}
+        review={review}
+        editProfile={editProfile}
+      />
       <article className="wide">
         <div className="line">
           <h2>Relative risk indicators</h2>
@@ -49,6 +166,7 @@ export function Dashboard({
             ["Frequency", result.frequency],
             ["Severity", result.severity],
             ["Without safeguards", result.inherent],
+            ["Modelled reduction", result.inherent - score + " pts"],
           ].map(([label, value]) => (
             <div key={label}>
               {label}
@@ -57,68 +175,23 @@ export function Dashboard({
           ))}
         </div>
         <div className="dim">
-          Frequency reflects incident drivers. Severity reflects potential
-          impact. The last figure assumes controls and fallback arrangements are
-          absent.
+          Frequency reflects incident drivers and severity reflects potential
+          impact. The reduction compares the current score with a scenario
+          without controls or service fallback arrangements. These figures are
+          illustrative. They do not estimate claim probabilities or financial
+          losses.
         </div>
+        <details className="guide">
+          <summary>What if controls improve?</summary>
+          <ControlScenario
+            profile={profile}
+            answers={answers}
+            result={result}
+          />
+        </details>
       </article>
+      <RiskBreakdown result={result} />
       <BandGuide result={result} />
-      <article className="wide">
-        <div className="line">
-          <h2>Risk breakdown</h2>
-          <span className="dim">
-            Weighted points · Track length shows the maximum
-          </span>
-        </div>
-        {factors.map(({ name, value, maximum, score: categoryScore }) => {
-          const percent = categoryScore;
-          return (
-            <div
-              key={name}
-              className="bar"
-              title={`${name} · ${value} of ${maximum} points (${percent}%)`}
-            >
-              <span>
-                {name}
-                <small className="dim" style={{ display: "block" }}>
-                  {categoryScore}/100
-                </small>
-              </span>
-              <div
-                className="rail"
-                aria-hidden="true"
-                style={{ width: (100 * maximum) / scale + "%" }}
-              >
-                <div style={{ width: (100 * value) / maximum + "%" }} />
-              </div>
-              <b>
-                {value}
-                <span className="dim"> / {maximum}</span>
-              </b>
-            </div>
-          );
-        })}
-      </article>
-      <details className="guide">
-        <summary>How each factor contributes</summary>
-        {result.drivers.map((driver) => (
-          <div key={driver.key} className="line row">
-            <span>
-              {driver.explanation}
-              <small className="dim" style={{ display: "block" }}>
-                {driver.category}
-              </small>
-            </span>
-            <b>{driver.points} pts</b>
-          </div>
-        ))}
-      </details>
-      <article className="wide">
-        <AssessmentNotes result={result} />
-        <button className="link" onClick={review}>
-          Review controls →
-        </button>
-      </article>
     </>
   );
 }

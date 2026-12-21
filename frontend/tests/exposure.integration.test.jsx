@@ -1,3 +1,4 @@
+import { Trend, Comparison } from "../src/AssessmentHistory";
 import { Dashboard } from "../src/Dashboard";
 import { SecurityControls } from "../src/SecurityControls";
 import { ReportPreview } from "../src/ReportPreview";
@@ -38,27 +39,89 @@ test("profile form payload survives FastAPI, SQLite and report rendering", () =>
     ["-m", "tests.profile_roundtrip"],
     {
       cwd: "../backend",
-      input: JSON.stringify({ profile: payload, answers }),
+      input: JSON.stringify({
+        profile: payload,
+        answers,
+        evidence: { pam: "Review record 42" },
+      }),
       encoding: "utf8",
     },
   );
-  const { profile: saved, assessment: result } = JSON.parse(output);
+  const {
+    profile: saved,
+    assessment: result,
+    evidence,
+    history,
+    snapshots,
+  } = JSON.parse(output);
+  const [after, before] = snapshots;
+  expect(before.result).toEqual(result);
+  const trend = renderToStaticMarkup(
+    <Trend records={history} selected={after.id} choose={() => {}} />,
+  );
+  expect(trend.indexOf(before.result.score + " out of 100")).toBeLessThan(
+    trend.indexOf(after.result.score + " out of 100"),
+  );
+  const comparison = renderToStaticMarkup(
+    <Comparison before={before} after={after} />,
+  );
+  expect(comparison).toContain("-6 pts");
+  expect(comparison).toContain("Partial → Implemented");
+  expect(comparison).toContain("-30 pts");
+  const revised = { ...after, result: { ...after.result, version: "new" } };
+  expect(
+    renderToStaticMarkup(<Comparison before={before} after={revised} />),
+  ).toContain("Different scoring versions");
   const views = [
-    <Dashboard result={result} review={() => {}} />,
+    <Dashboard
+      profile={saved}
+      answers={answers}
+      result={result}
+      review={() => {}}
+      editProfile={() => {}}
+    />,
     <SecurityControls
       result={result}
+      evidence={evidence}
       answers={answers}
       incidents={saved.incidents}
       onChange={() => {}}
     />,
-    <ReportPreview profile={saved} result={result} description="Synthetic" />,
+    <ReportPreview
+      evidence={evidence}
+      profile={saved}
+      result={result}
+      description="Synthetic"
+    />,
   ];
   for (const view of views) {
     const text = renderToStaticMarkup(view).replace(/<[^>]+>/g, "");
     expect(text).toContain(result.level);
     expect(text.replaceAll(" ", "")).toContain(result.score + "/100");
   }
+  expect(result.rows).toHaveLength(12);
+  const controls = renderToStaticMarkup(views[1]);
+  expect(controls).toContain("10 of 12 known");
+  for (const row of result.rows) {
+    expect(controls).toContain(row.name);
+    expect(controls).toContain(row.evidence);
+  }
+  expect(controls).toContain("Review record 42");
+  expect(renderToStaticMarkup(views[2])).toContain("Review record 42");
   const dashboard = renderToStaticMarkup(views[0]);
+  expect(dashboard).toContain("Top risk drivers");
+  expect(dashboard).toContain("What if controls improve?");
+  expect(dashboard).toContain(result.inherent - result.score + " pts");
+  expect(dashboard).toContain(
+    "Missing information (" + result.missing.length + ")",
+  );
+  expect(dashboard).toContain("Actions (" + result.actions.length + ")");
+  for (const category of result.factors) {
+    expect(dashboard).toContain(category.name);
+    expect(dashboard).toContain(
+      "Weight in frequency " + category.frequency_weight + "%",
+    );
+  }
   expect(dashboard).toContain("Business resilience");
   expect(dashboard).toContain("Identity and access");
   expect(dashboard).toContain("Recovery target exceeds downtime tolerance.");

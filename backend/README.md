@@ -25,6 +25,8 @@ Explore the [interactive API documentation](http://127.0.0.1:8010/docs). The dev
 | POST | `/api/businesses` | 201 with the generated reference and synthetic flag |
 | GET | `/api/businesses/{reference}` | One profile or 404 |
 | PUT | `/api/businesses/{reference}` | Complete replacement of editable fields or 404 |
+| GET | `/api/businesses/{reference}/questionnaire` | Current draft or null |
+| PUT | `/api/businesses/{reference}/questionnaire` | Replace the current draft |
 | POST | `/api/businesses/{reference}/assessment` | Assess a saved business without writing to the database |
 | GET | `/api/demo` | Original read-only Stage 1A fixture |
 
@@ -36,19 +38,41 @@ curl -s http://127.0.0.1:8010/api/businesses/CR-2026-0142 | .venv/bin/python -m 
 
 For profile creation or replacement, send the editable fields only. Remove `reference` and `synthetic` from copied responses. Omitting optional fields in a PUT resets them to defaults. Validation failures return 422. Database failures return 503.
 
-## Stage 1C assessment
+## Stage 1D questionnaire and assessment
+
+[Migration 004](migrations/versions/004_questionnaire.py) adds a nullable JSON field. A questionnaire PUT accepts a complete draft such as `{"answers":{"pam":"Partial"},"evidence":{"pam":"Synthetic review 42"}}`. Omitted controls become Unknown and omitted notes are cleared. Each note is limited to 2,000 characters. Profile edits preserve the draft. Saving replaces it without creating history.
+
+The assessment POST takes the answers object directly. It calculates a preview independently of any stored draft. The UI loads the draft first. See [questionnaire.py](app/questionnaire.py) for questions, allowed keys and evidence prompts. The old endpoint protection key has been replaced by edr, which requires an explicit EDR answer.
 
 From this directory, try the original sample business.
 
 ```sh
 curl -s http://127.0.0.1:8010/api/businesses/CR-2026-0142/assessment \
   -H 'Content-Type: application/json' \
-  -d '{"mfa":"Partial","endpoint":"Implemented","training":"Partial","recovery":"Partial","backups":"Absent","unresolved":"Unknown"}' | .venv/bin/python -m json.tool
+  -d '{"mfa":"Partial","pam":"Partial","edr":"Implemented","patching":"Partial","email":"Implemented","segmentation":"Partial","response":"Partial","training":"Partial","recovery":"Partial","backups":"Absent","unresolved":"Unknown"}' | .venv/bin/python -m json.tool
 ```
 
 Each control accepts Implemented, Partial, Absent or Unknown. The unresolved incident question accepts Yes, No or Unknown. Omitted answers default to Unknown. Invalid answers return 422 and missing businesses return 404.
 
 [Rules](app/rules.py) validates the [configuration](config/scoring_v1.json) at startup. When changing assumptions, bump the version, restart the server and run the [engine tests](tests/test_assessment.py). The [engine](app/assessment.py) takes validated objects and can run without SQLite or HTTP.
+
+## Dashboard response
+
+The assessment endpoint returns ranked drivers with their category, contribution, maximum points, optional action and evidence questions. Each category includes frequency and severity weights. The dashboard uses the same read-only POST for hypothetical improvements. Scoring remains at 1D.1.
+
+## Assessment archive and PDFs
+
+All routes below are relative to `/api/businesses/{reference}`. Both POST requests accept the questionnaire fields answers and evidence plus the complete profile from GET and the model version from the preview. The server checks for stale profile or version (409) and computes the result itself.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/assessment/pdf` | Return a draft PDF without writing history |
+| POST | `/assessments` | Create one assessment and return its summary (201) |
+| GET | `/assessments` | Return summaries newest first |
+| GET | `/assessments/{id}` | Retrieve the frozen inputs, rules and assessment |
+| GET | `/assessments/{id}/pdf` | Download the original binary PDF |
+
+[History](app/history.py) saves the snapshot and [ReportLab document](app/report.py) together. [Migration 005](migrations/versions/005_assessments.py) blocks ordinary SQLite updates and deletes with triggers. There are no API routes for changing an archive entry. Someone with database administration or file access can still alter local data. Add equivalent database permissions or triggers when migrating to PostgreSQL. [Archive tests](tests/test_history.py) use pypdf to read generated documents and run migrations against temporary SQLite databases.
 
 ## Exposure data
 

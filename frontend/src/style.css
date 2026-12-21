@@ -215,18 +215,19 @@ body {
 }
 #cyberdesk .bar {
   display: grid;
-  grid-template-columns: minmax(110px, 26%) 1fr 52px;
+  grid-template-columns: minmax(104px, 26%) 1fr 85px 16px;
   align-items: center;
   gap: 10px;
-  margin-top: 13px;
-  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
 }
 #cyberdesk .rail {
   height: 8px;
   border-radius: 5px;
   background: var(--line);
 }
-#cyberdesk .rail div {
+#cyberdesk .rail span {
+  display: block;
   background: #568469;
   height: 100%;
   border-radius: 5px;
@@ -338,7 +339,7 @@ body {
 }
 #cyberdesk .bar {
   font-size: 13px;
-  margin-top: 16px;
+  padding: 9px 0;
 }
 #cyberdesk .rail {
   height: 9px;
@@ -679,6 +680,252 @@ body {
   display: block;
   font-size: 24px;
 }
-#cyberdesk .bar {
-  grid-template-columns: minmax(104px, 26%) 1fr 80px;
+
+
+#cyberdesk .questionnaire .dim {
+  display: block;
+}
+#cyberdesk .questionnaire select {
+  flex-shrink: 0;
+  min-width: 145px;
+}
+#cyberdesk .questionnaire summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 550;
+  margin-top: 6px;
+}
+#cyberdesk .questionnaire details[open] {
+  background: #f3f6f0;
+  border-radius: 8px;
+  padding: 6px 14px 14px;
+  margin-top: 8px;
+}
+#cyberdesk .questionnaire details label {
+  display: block;
+  margin-top: 10px;
+}
+#cyberdesk .draft-actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+#cyberdesk .draft-actions .summary {
+  margin: 0 0 6px;
+}
+#cyberdesk .questionnaire :is(textarea, select, summary) {
+  scroll-margin-bottom: 155px;
+}
+#cyberdesk .evidence-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#cyberdesk .stage-info {
+  max-height: 240px;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+@container (max-width: 660px) {
+  #cyberdesk .questionnaire label.line {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #cyberdesk .draft-actions {
+    position: static;
+  }
+}
+
+#cyberdesk .score-caption {
+  text-align: center;
+  margin-top: 5px;
+}
+#cyberdesk .review-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 24px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#cyberdesk .review-grid > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+#cyberdesk .review-grid h2 {
+  margin-bottom: 12px;
+}
+#cyberdesk .review-grid .row b:first-child {
+  flex: 1 1 140px;
+}
+#cyberdesk .review-grid ul {
+  margin: 0 0 15px;
+  padding-left: 18px;
+}
+#cyberdesk .review-grid li + li {
+  margin-top: 4px;
+}
+#cyberdesk .review-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+#cyberdesk .review-options button {
+  font-size: 12px;
+  padding: 6px 9px;
+  color: var(--sub);
+}
+#cyberdesk .review-options button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--teal);
+}
+#cyberdesk .breakdown > .line {
+  margin-bottom: 10px;
+}
+#cyberdesk .bar::-webkit-details-marker {
+  display: none;
+}
+#cyberdesk .bar small {
+  display: block;
+}
+#cyberdesk .bar:hover, #cyberdesk .bar:focus-visible {
+  color: var(--teal);
+  background: #f6f9f5;
+}
+#cyberdesk details[open] > .bar svg {
+  transform: rotate(180deg);
+}
+#cyberdesk .factor-details, #cyberdesk .scenario-result {
+  background: #f3f6f0;
+  font-size: 13px;
+  padding: 15px;
+  border-radius: 9px;
+  margin: 6px 0 12px;
+  overflow-wrap: anywhere;
+}
+#cyberdesk .scenario-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px,100%),1fr));
+  margin-bottom: 14px;
+  gap: 8px 16px;
+}
+#cyberdesk .scenario-options label {
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+}
+#cyberdesk .scenario-options input {
+  accent-color: var(--teal);
+}
+#cyberdesk .scenario-options .dim {
+  padding: 0;
+}
+#cyberdesk .scenario-options + .line {
+  padding: 6px 0;
+}
+@container (max-width: 740px) {
+  #cyberdesk .review-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  #cyberdesk .review-grid > div + div {
+    border: 0;
+    padding-left: 0;
+  }
+}
+@container (max-width: 480px) {
+  #cyberdesk .bar {
+    grid-template-columns: 1fr 82px 16px;
+    gap: 6px;
+  }
+  #cyberdesk .bar .rail {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+
+#cyberdesk .report-actions {
+  margin-bottom: 16px;
+}
+#cyberdesk .report-actions .dim {
+  margin-top: 8px;
+}
+#cyberdesk .pdf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 550;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+#cyberdesk .archive-select {
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+}
+#cyberdesk .archive-select label {
+  min-width: 0;
+}
+#cyberdesk .archive-select select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+#cyberdesk .trend {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px;
+}
+#cyberdesk .trend button {
+  flex: 1 0 54px;
+  max-width: 108px;
+  flex-direction: column;
+  padding: 8px 4px;
+}
+#cyberdesk .trend button[aria-pressed="true"] {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+#cyberdesk .trend-track {
+  height: 110px;
+  width: 60%;
+  background: #edf1ec;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 5px;
+}
+#cyberdesk .trend-track span {
+  width: 100%;
+  background: #568469;
+  border-radius: 5px;
+}
+#cyberdesk .comparison {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+#cyberdesk .comparison :is(th, td) {
+  padding: 10px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+#cyberdesk .comparison :is(th, td):first-child {
+  text-align: left;
+}
+#cyberdesk .archived-report {
+  padding-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 480px) {
+  #cyberdesk .comparison {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  #cyberdesk .archived-report {
+    padding: 0 6px 6px;
+  }
 }

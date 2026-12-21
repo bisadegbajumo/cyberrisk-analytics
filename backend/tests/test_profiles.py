@@ -126,3 +126,26 @@ def test_preview_route_validates_and_does_not_write(client):
     for invalid in [{"mfa":"Sometimes"}, {"frequency":100}, {"mfa":1}]:
         assert client.post(path + "/assessment", json=invalid).status_code == 422
     assert client.post(URL + "/absent/assessment", json={}).status_code == 404
+
+
+def test_questionnaire_persistence_isolation_and_validation(client):
+    path = URL + "/" + client.post(URL, json=PROFILE).json()["reference"]
+    other = URL + "/" + client.post(URL, json=PROFILE).json()["reference"]
+    url = path + "/questionnaire"
+    assert client.get(url).json() is None
+    draft = {"answers": {"edr": "Partial"}, "evidence": {"edr": "Review 42"}}
+    saved = client.put(url, json=draft).json()
+    assert saved["answers"]["mfa"] == "Unknown"
+    assert saved["answers"]["edr"] == "Partial"
+    assert saved["evidence"] == draft["evidence"]
+    database.engine.dispose()
+    assert client.get(other + "/questionnaire").json() is None
+    client.put(path, json=PROFILE | {"name": "Updated"})
+    client.post(path + "/assessment", json={"edr": "Absent"})
+    for bad in [{"answers": {"pam": "Maybe"}}, {"evidence": {"edr": "x" * 2001}},
+                {"evidence": {"other": "Test"}}, {"answers": {"endpoint": "Implemented"}}]:
+        assert client.put(url, json=draft | bad).status_code == 422
+    assert client.get(url).json() == saved
+    assert client.put(url, json={"answers": {}}).json()["evidence"] == {}
+    assert client.get(URL + "/missing/questionnaire").status_code == 404
+    assert client.put(URL + "/missing/questionnaire", json=draft).status_code == 404

@@ -1,0 +1,67 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start CyberRisk Analytics",
+            "dependsOn": [
+                "CyberRisk API",
+                "CyberRisk dashboard"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "CyberRisk API",
+            "type": "shell",
+            "command": "if curl -fs --max-time 2 http://127.0.0.1:8010/openapi.json | grep -q 'CyberRisk Analytics'; then echo 'CyberRisk already running'; else .venv/bin/alembic upgrade head && .venv/bin/python -m uvicorn app.main:app --port 8010; fi",
+            "options": {
+                "cwd": "${workspaceFolder}/backend"
+            },
+            "isBackground": true,
+            "presentation": {
+                "panel": "dedicated",
+                "reveal": "silent"
+            },
+            "problemMatcher": {
+                "owner": "backend",
+                "pattern": {
+                    "regexp": "^(.+):(\\d+): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "message": 3
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^Starting CyberRisk",
+                    "endsPattern": "Uvicorn running on|CyberRisk already running"
+                }
+            }
+        },
+        {
+            "label": "CyberRisk dashboard",
+            "type": "shell",
+            "command": "if curl -fs --max-time 2 http://127.0.0.1:5173/ | grep -q 'CyberRisk Analytics'; then echo 'CyberRisk already running'; else npm run dev -- --clearScreen false; fi",
+            "options": {
+                "cwd": "${workspaceFolder}/frontend"
+            },
+            "isBackground": true,
+            "presentation": {
+                "panel": "dedicated",
+                "reveal": "silent"
+            },
+            "problemMatcher": {
+                "owner": "frontend",
+                "pattern": {
+                    "regexp": "^(.+):(\\d+): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "message": 3
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^Starting CyberRisk",
+                    "endsPattern": "Local:.*5173|CyberRisk already running"
+                }
+            }
+        }
+    ]
+}

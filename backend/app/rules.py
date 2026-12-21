@@ -1,15 +1,16 @@
 """Load the illustrative model once and reject malformed configurations at startup."""
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from pydantic import Field, model_validator
 
 from .schemas import Input, Positive
 
 Stage = Literal["Implemented", "Partial", "Absent", "Unknown"]
-Control = Literal["mfa", "backups", "recovery", "training", "endpoint"]
+Control = Literal["mfa", "backups", "recovery", "training", "edr", "pam",
+                  "patching", "vulnerability", "email", "segmentation", "response", "third_party"]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]
-INPUTS = {"mfa", "backups", "recovery", "training", "endpoint", "records",
+INPUTS = {*get_args(Control), "records",
           "interruption", "recovery_gap", "services", "incidents"}
 
 
@@ -24,7 +25,7 @@ class Appetite(Input):
     decline_from: Percent
     critical_controls: list[Control]
     mandatory_review: dict[Control, list[Stage]]
-    unknown_count: Annotated[int, Field(strict=True, ge=1, le=5)]
+    unknown_count: Annotated[int, Field(strict=True, ge=1, le=len(get_args(Control)))]
     unresolved_incident: bool
     critical_dependency_without_alternative: bool
     recovery_gap: bool
